@@ -73,6 +73,8 @@ window.ILOADERX_IT = {
   "sc.guide": "Guida completa",
   "sc.ref.p": "Rinnova per altri 7 giorni ogni app installata da siboot X, mantenendo i dati.",
   "sc.show": "Mostra risultato",
+  "sc.ref.get": "Oppure scaricalo già pronto: il comando rapido di aggiornamento di siboot, con il comando di siboot X. Connette LocalDevVPN, esegue sibootx refresh in a-Shell mini, mostra la risposta e disconnette. In a-Shell, o con Clash Mi o WireGuard, sostituisci quelle azioni.",
+  "sc.get": "Scarica il comando rapido",
   "sc.ref.n": "a-Shell viene in primo piano (in background i suoi comandi non hanno rete) e siboot X risponde in una riga.",
   "sc.auto.p": "Esegue Aggiorna tutto ogni giorno. Crea prima Aggiorna tutto.",
   "sc.auto.1": "Automazione › Nuova automazione: Ora del giorno, Ogni giorno, Esegui immediatamente",
