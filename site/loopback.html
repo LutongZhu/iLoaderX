@@ -104,7 +104,7 @@
     <ul class="checks">
       <li><b data-i18n="lb.c1t">Mobile Data Mode (beta) works through Clash Mi</b><span data-i18n="lb.c1">In iLoader X, and in siboot X in a-Shell and Node.js Lab: they ask you to turn Airplane Mode on while they connect, and off again when they need the internet. Clash Mi keeps going in Airplane Mode; WireGuard doesn't.</span></li>
       <li><b data-i18n="lb.c2t">One VPN at a time</b><span data-i18n="lb.c2">iOS connects one VPN at a time: connect Clash Mi or WireGuard's Loopback, not both. In a Shortcut, Set VPN connects <b>Clash Mi</b> or <b>Loopback</b>, whichever you use.</span></li>
-      <li><b data-i18n="lb.c3t">In iSH, use WireGuard</b><span data-i18n="lb.c3">siboot X in iSH checks the loopback with a datagram, and Clash Mi hands back connections only. In a-Shell, a-Shell mini and Node.js Lab, Clash Mi works.</span></li>
+      <li><b data-i18n="lb.c3t">siboot X too, iSH included</b><span data-i18n="lb.c3">siboot X takes Loopback in Clash Mi in a-Shell, a-Shell mini and Node.js Lab, and in iSH since 1.6.1.</span></li>
       <li><b data-i18n="lb.c4t">iLoader X may call it LocalDevVPN</b><span data-i18n="lb.c4">Clash Mi's tunnel has LocalDevVPN's address, 10.7.1.1, so iLoader X tells it apart by that.</span></li>
       <li><b data-i18n="lb.k1t">WireGuard works only while iLoader X or siboot X runs</b><span data-i18n="lb.k1">WireGuard can't hand packets back by itself, so iLoader X (or siboot X) answers it at 127.0.0.1:51820, the way SideStore's em_proxy does.</span></li>
       <li><b data-i18n="lb.k2t">SideStore can use the same tunnel</b><span data-i18n="lb.k2">Loopback.conf is SideStore.conf with another name. In SideStore's settings, turn on <b>EMProxy (WireGuard) Server</b>.</span></li>

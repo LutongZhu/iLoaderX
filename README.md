@@ -162,9 +162,8 @@ Store, the same way. Pairing and installing are confirmed on an iPhone in iSH (s
 
 1. **Turn on Developer Mode.** Settings › Privacy & Security › Developer Mode, then restart. Not
    there yet? It appears once siboot X is waiting to pair, so turn it on then.
-2. **Turn on Loopback.** On Wi-Fi, in WireGuard ([how](#loopback)). siboot X shows how when it's
-   off. In iSH it has to be WireGuard: siboot X checks the loopback there with a datagram, and Clash
-   Mi hands back connections only.
+2. **Turn on Loopback.** On Wi-Fi, in Clash Mi or WireGuard ([how](#loopback)). siboot X shows
+   WireGuard's way when it's off. Clash Mi works in iSH since siboot X 1.6.1.
 3. **Location for iSH: Always** (Settings › Privacy & Security › Location Services › iSH, or when iSH
    asks). It keeps siboot X running while you're in Safari and Settings; the location is never kept or
    sent.
@@ -264,7 +263,7 @@ App Store (December 2026); where it's still installed, it works as before. Other
 | Mobile Data Mode (beta) | yes: it keeps going in Airplane Mode | no: it stops in Airplane Mode, so join Wi-Fi |
 | iLoader X | yes | yes |
 | siboot X in a-Shell, a-Shell mini, Node.js Lab | yes | yes |
-| siboot X in iSH | no: it checks the loopback with a datagram | yes |
+| siboot X in iSH | yes, since 1.6.1 | yes |
 
 #### In Clash Mi
 
