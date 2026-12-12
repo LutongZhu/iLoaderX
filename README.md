@@ -281,8 +281,8 @@ App Store (December 2026); where it's still installed, it works as before. Other
   `inet4-route-address`, which is what Clash Mi applies on iOS; with only the first, it took the
   default route, so the iPhone looked like a full-tunnel VPN in Airplane Mode (confirmed on an iPhone,
   December 2026).
-- **Mobile Data Mode (beta)** works through it, in iLoader X and in siboot X in a-Shell and Node.js
-  Lab: Clash Mi keeps going in Airplane Mode.
+- **Mobile Data Mode (beta)** works through it, in iLoader X and in siboot X in a-Shell, Node.js Lab
+  and iSH (1.7.0): Clash Mi keeps going in Airplane Mode.
 - In a Shortcut, **Set VPN** connects **Clash Mi**.
 
 #### In WireGuard
