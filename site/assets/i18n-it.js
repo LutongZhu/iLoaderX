@@ -84,6 +84,7 @@ window.ILOADERX_IT = {
   "sc.jit.t": "Apri un'app con JIT",
   "sc.jit.p": "Avvia un'app con JIT. Impostazioni › Shortcuts di siboot X dà il comando per ogni app.",
   "sc.jit.id": "e l'identificatore dell'app, Open the app: Sì",
+  "sc.jit.lc": "Un'app dentro LiveContainer: <code>sibootx openjit lc</code> e il suo identificatore, come lo mostra Tools › JIT › In LiveContainer in siboot X.",
   "sc.jit.n": "Chiamala come l'app, poi ⓘ › Aggiungi alla schermata Home.",
   "sf.title": "Sicurezza",
   "sf.1t": "La password resta sul tuo dispositivo",
