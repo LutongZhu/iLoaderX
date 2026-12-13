@@ -73,7 +73,7 @@ window.ILOADERX_IT = {
   "sc.guide": "Guida completa",
   "sc.ref.p": "Rinnova per altri 7 giorni ogni app installata da siboot X, mantenendo i dati.",
   "sc.show": "Mostra risultato",
-  "sc.ref.get": "Oppure scaricalo già pronto: il comando rapido di aggiornamento di siboot, con il comando di siboot X. Accende Clash Mi, esegue sibootx refresh in a-Shell, mostra la risposta e spegne Clash Mi; l'altro fa lo stesso con LocalDevVPN. In a-Shell mini, sostituisci l'azione di a-Shell con quella di a-Shell mini.",
+  "sc.ref.get": "Oppure scaricalo già pronto: accende Clash Mi, esegue sibootx refresh in a-Shell, mostra la risposta e spegne Clash Mi; l'altro fa lo stesso con LocalDevVPN. In a-Shell mini, sostituisci l'azione di a-Shell con quella di a-Shell mini.",
   "sc.get": "Scarica il comando rapido (Clash Mi)",
   "sc.getldv": "Quello per LocalDevVPN",
   "sc.ref.n": "a-Shell viene in primo piano (in background i suoi comandi non hanno rete) e siboot X risponde in una riga.",
