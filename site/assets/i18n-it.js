@@ -8,6 +8,7 @@ window.ILOADERX_IT = {
   "sc.1": "Avvia siboot X e apre la sua pagina in Safari. Aggiungila alla schermata Home: ⓘ › Aggiungi alla schermata Home.",
   "sc.2t": "Aggiorna tutto",
   "sc.2": "Rinnova per altri 7 giorni ogni app installata da siboot X senza aprire la sua pagina; risponde in una riga.",
+  "sc.mini": "(In a-Shell mini, sostituisci l'azione di a-Shell con quella di a-Shell mini.)",
   "sc.vpn": "Connetti la VPN di loopback: Imposta VPN, Connetti, Clash Mi (o Loopback)",
   "sc.wait": "Attendi 3 secondi",
   "sc.open": "Apri Comandi",
