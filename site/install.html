@@ -124,7 +124,6 @@
 
   <section class="block" id="shortcuts">
     <h2 class="headline" data-i18n="sc.title">One tap from the Home Screen</h2>
-    <p class="lead" data-i18n="sc.lead">Made once in the Shortcuts app, with a-Shell's Execute Command.</p>
     <div class="sctabs" role="tablist" aria-label="Shortcuts">
       <button type="button" role="tab" aria-selected="true" aria-controls="sc-home" data-sc="home" data-i18n="sc.tab1">Home Screen</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="sc-refresh" data-sc="refresh" data-i18n="sc.tab2">Refresh all</button>
@@ -136,11 +135,12 @@
         <h3 class="title" data-i18n="sc.home.t">siboot X on the Home Screen</h3>
         <p data-i18n="sc.home.p">Opens siboot X's page.</p>
         <ol class="sc-actions">
-          <li class="opt"><span data-i18n="sc.vpn">Set VPN: Connect Clash Mi (or Loopback)</span> <small data-i18n="sc.opt">(optional)</small></li>
+          <li class="opt"><span data-i18n="sc.vpn">Connect the loopback VPN: Set VPN, Connect, Clash Mi (or Loopback)</span> <small data-i18n="sc.opt">(optional)</small></li>
           <li class="opt"><span data-i18n="sc.wait1">Wait 1 second</span> <small data-i18n="sc.with1">(with step 1)</small></li>
           <li><span data-i18n="sc.exec">Execute Command:</span> <code>sibootx</code><span data-i18n="sc.yes">, Open the app: Yes</span></li>
         </ol>
         <p data-i18n="sc.home.n">Name it siboot X, then ⓘ › Add to Home Screen.</p>
+        <div class="scicon"><img src="assets/img/sibootx-icon.png" alt="siboot X" width="60" height="60"><span data-i18n="sc.icon">Its icon: touch and hold it, Save to Photos, then choose it in Add to Home Screen.</span></div>
         <div class="links"><a class="btn btn-sm btn-primary" href="shortcuts://" data-i18n="sc.open">Open Shortcuts</a>
           <a class="btn btn-sm btn-secondary" href="https://github.com/iamgasgass/sibootX/blob/main/ashell/README.md#refreshing-from-shortcuts" target="_blank" rel="noopener" data-i18n="sc.guide">Full guide</a></div>
       </div>
@@ -148,13 +148,11 @@
         <h3 class="title" data-i18n="sc.tab2">Refresh all</h3>
         <p data-i18n="sc.ref.p">Renews every app siboot X installed for 7 more days, keeping its data.</p>
         <ol class="sc-actions">
-          <li><span data-i18n="sc.vpn">Set VPN: Connect Clash Mi (or Loopback)</span></li>
+          <li><span data-i18n="sc.vpn">Connect the loopback VPN: Set VPN, Connect, Clash Mi (or Loopback)</span></li>
           <li><span data-i18n="sc.wait3">Wait 3 seconds</span></li>
           <li><span data-i18n="sc.exec">Execute Command:</span> <code>sibootx refresh</code><span data-i18n="sc.yes">, Open the app: Yes</span></li>
           <li class="opt"><span data-i18n="sc.show">Show Result</span> <small data-i18n="sc.opt">(optional)</small></li>
         </ol>
-        <p data-i18n="sc.ref.n">a-Shell comes to the front (in the background its commands get no network) and siboot X answers in one line.</p>
-        <p data-i18n="sc.ref.get">Or get it ready-made: it turns Clash Mi on, runs sibootx refresh in a-Shell, shows the answer and turns Clash Mi off; the other one does it with LocalDevVPN. In a-Shell mini, swap a-Shell's action for a-Shell mini's.</p>
         <div class="links"><a class="btn btn-sm btn-primary" href="https://www.icloud.com/shortcuts/0c3c4e84df0f4854b6ad93a4dfe4f29d" target="_blank" rel="noopener" data-i18n="sc.get">Get the shortcut (Clash Mi)</a>
           <a class="btn btn-sm btn-secondary" href="https://www.icloud.com/shortcuts/8dab337838e64e14a9bddce7835cddb5" target="_blank" rel="noopener" data-i18n="sc.getldv">LocalDevVPN's</a>
           <a class="btn btn-sm btn-secondary" href="shortcuts://" data-i18n="sc.open">Open Shortcuts</a>
@@ -176,7 +174,7 @@
         <h3 class="title" data-i18n="sc.jit.t">Open an app with JIT</h3>
         <p data-i18n="sc.jit.p">Starts an app with JIT. siboot X's Settings › Shortcuts gives the command for each app.</p>
         <ol class="sc-actions">
-          <li><span data-i18n="sc.vpn">Set VPN: Connect Clash Mi (or Loopback)</span></li>
+          <li><span data-i18n="sc.vpn">Connect the loopback VPN: Set VPN, Connect, Clash Mi (or Loopback)</span></li>
           <li><span data-i18n="sc.wait3">Wait 3 seconds</span></li>
           <li><span data-i18n="sc.exec">Execute Command:</span> <code>sibootx openjit</code> <span data-i18n="sc.jit.id">and the app's identifier, Open the app: Yes</span></li>
         </ol>

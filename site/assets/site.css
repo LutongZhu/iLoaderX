@@ -418,6 +418,8 @@ code, .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monos
 .sccards .shortcut > p { margin: 0; font-size: 15px; }
 .sccards .sc-actions { gap: 6px; }
 .sccards .sc-actions code { white-space: nowrap; }
+.scicon { display: flex; align-items: center; gap: 14px; color: var(--dim); font-size: 15px; }
+.scicon img { flex: none; width: 60px; height: 60px; border-radius: 14px; -webkit-touch-callout: default; }
 .sccards .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
 .sccards .links .btn { margin: 0; }
 
