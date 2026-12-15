@@ -10,6 +10,24 @@ the signing backend for the one upstream moved to after that revision.
 Vendored so `[patch."https://github.com/nab138/isideload.git"]` can redirect the
 dependency here.
 
+This folder is generated. It is the `isideload/` folder of the `sideinstaller`
+branch of [FrizzleM/isideload](https://github.com/FrizzleM/isideload): the
+pinned revision, a commit that points `readme` in `Cargo.toml` at this file,
+then one commit per change below (`isideload change N: …`).
+`rust-core/vendor/forks.txt` records the fork commit, `scripts/vendor-forks.sh
+check isideload` confirms this copy matches it, and `scripts/vendor-forks.sh
+sync isideload` copies the branch here (NOTES.md, "Vendored crates"). This
+README is the only file the folder keeps of its own.
+
+The commits follow the order the code was written in, so each applies on the
+one before it: 1, 17, 3, 16, 4, 5, 6, 7, 8, 9, 10, 2, 11, 12, 13, 14, 15.
+Change 2 sits after 10 because most of it came in October, on top of 6 and 8;
+its first piece (the September akd identity and `pool_max_idle_per_host(0)`)
+moved there to join it. Change 7 rewrites where change 1 writes the profile,
+which is why 1 comes first. Every commit builds with `install` on (`cargo
+check` and the test build; before change 15 the crate needs `install`), and the
+last one with it off as well, where all its tests pass (checked 2026-11-09).
+
 ## Local changes
 
 **1. `src/sideload/sign.rs` — give each app extension `embedded.mobileprovision`.**
@@ -487,6 +505,15 @@ On top of the port, all local:
   refused call can fall back to a text.
 - `secondaryAuth` still starts from id 1, but switches to the first real trusted
   number when 1 isn't one; a failed trusted-number lookup is logged, not fatal.
+- A 412 whose live challenge is for another number than the one asked for
+  (`SmsSendOutcome::OtherNumber`) no longer fails the sign-in. This covers id 1
+  when the lookup failed, or another of the account's numbers. The request is
+  sent once more for Apple's number, which lands on the code Apple already sent,
+  as siboot does. If Apple doesn't list its own number, or names another one
+  again, it's `NeedsUnknown2FA` with Apple's list. Upstream fixed the same
+  failure in isideload #32 (`001673e`, 2026-12-03) by always asking the user to
+  pick again. Only the classification is tested; the case has not been seen
+  from Apple.
 - The login loop allows 30 steps instead of 15, since every resend and change
   of method is one.
 - Upstream's contract tests from `f560857` (removed there in `c7e1bc4`) are kept,
@@ -525,10 +552,10 @@ after 2 s and again after 5 s; a 429 after that fails with reqwest's status
 error as before, which the app matches ("apple.com" and "429 Too Many Requests")
 to stop sign-in and explain. Upstream `a00c3a7` (iLoader 2.3.4) has the same
 signature shape but retries 10 times without waiting, and replaces the final
-error with one that names neither, so a re-vendor needs the app's match updated
-too. `tokio`'s `time` feature is enabled for the wait. Tests (shorter waits under
-`cfg(test)`, against a local server): `cargo test -p isideload --lib
-auth::grandslam`.
+error with one that names neither, so a rebase that takes upstream's version
+needs the app's match updated too. `tokio`'s `time` feature is enabled for the
+wait. Tests (shorter waits under `cfg(test)`, against a local server):
+`cargo test -p isideload --lib auth::grandslam`.
 
 **7. `src/sideload/sign.rs`, `cert_identity.rs`, `Cargo.toml` — sign with
 apple-codesign-quick.**
@@ -849,25 +876,109 @@ anything outside is created. Tested by
 set, so the first checks the modes that come out, not iOS's refusal. Upstream
 `main` (`9816691`, 2026-12-05) still calls `extract`.
 
-## Re-vendoring
+**18. `src/sideload/sideloader.rs`, `sign.rs` — sign with extra entitlements
+from the caller.**
+
+`Sideloader::sign_app` takes one more argument, `extra_entitlements:
+Option<&plist::Dictionary>`, passed on to `sign::sign`. SideInstaller's
+Customize sheet fills it from an entitlements file the person picked, as
+Feather does with zsign's `-e`. `install_app` passes `None`.
+
+`sign::merge_extra_entitlements` lays the extra dictionary over the profile's
+entitlements, key by key, for the app and every extension alike. Two keys
+always stay the profile's: `application-identifier` and
+`com.apple.developer.team-identifier`, since iOS refuses an app whose App ID
+doesn't match its profile. In the values that are taken, `$(AppIdentifierPrefix)`
+and `$(TeamIdentifierPrefix)` (an Xcode `.entitlements` file) become the
+signing team's ID and a dot, and a leading 10-character team ID followed by a
+dot (an entitlements dump from another team's build, such as
+`ABCDE12345.com.example.shared` in `keychain-access-groups`) moves to the
+signing team, inside arrays and dictionaries too. What it changed is logged.
+
+An entitlement the profile doesn't grant still goes in: the person asked for
+it, and installd's refusal names it. Checked with
+`cargo test --no-default-features --features fs-storage --lib sign::`
+(`extra_entitlements_merge_over_the_profile`). **Not verified:** a signed
+install on an iPhone.
+
+**19. `src/sideload/sideloader.rs`, `application.rs`, `src/auth/grandslam.rs` —
+send `sign_app`'s requests to Apple concurrently, and trim sign-in.**
+
+(Written as change 4 on 2026-09-16 in `5f82071`; two days later `aea0018` gave
+the number 4 to the negative-quota fix and this entry was lost, while the code
+stayed. Restored on 2026-11-09 as change 16; renumbered 19 when it met `main`, which
+had given 16 and 17 to other changes by then.)
+
+`sign_app` ran every developer-portal request one after another on a single
+`DeveloperSession`: the certificate lookup, `listAppIds` twice, the app group,
+one feature check and one group assignment per App ID, then the profile. On an
+iPhone 16 that was about 5.5 s of a SideStore install spent waiting on Apple.
+
+It now takes a device `(name, UDID)` to register (`register_device`) and sends
+what doesn't depend on anything else at once, each on a clone of the session
+(anisette headers are fetched first, so the clones share them rather than each
+asking the server):
+
+1. device registration, the certificate lookup, and — once the archive is
+   extracted on a blocking thread — the App IDs and the app group together, then
+   every App ID's feature check and group assignment side by side;
+2. the provisioning profile, which needs all of that, while the certificate is
+   written into the bundle.
+
+`register_app_ids` also skips its second `listAppIds` when nothing new was
+registered, since the first listing is already current. `install_app` passes
+its device through instead of registering it separately first.
+
+Two additions serve `rust-core`'s sign-in, which cost another 1.5 s:
+`Sideloader::set_team` takes a team the caller has already listed (so
+`get_team` doesn't list them a second time), and `GrandSlam::without_url_bag`
+builds a client that skips the URL-bag fetch, for reusing a saved developer
+session (`apple_session::reuse_without_url_bag`) — portal requests use fixed
+URLs and never read the bag. Measured on an iPhone 16 installing SideStore:
+sign-in 3.0 s → 1.8 s, signing 6.3 s → 2.8 s. Local; upstream `main`
+(`326e562`) still sends them one by one.
+
+**20. `src/anisette/remote_v3/mod.rs`, `src/sideload/cert_identity.rs` — read
+back the anisette state and an existing certificate.**
+
+(From `4a4f3a1`, 2026-08-07, never listed here before 2026-11-09, then as 17.)
+
+- `remote_v3::state` is `pub`, so a caller can read the stored `AnisetteState`
+  (its keychain identifier and `adi.pb`) back out of storage.
+- `CertificateIdentity::retrieve_existing` is `retrieve` without the fallback
+  of asking Apple for a new certificate: `Ok(None)` when the portal holds none
+  matching the stored key (since change 11, the key alone). Reading the
+  identity must not be able to trigger the revoke-and-replace a new certificate
+  means on a free account.
+
+`rust-core/src/account.rs` uses both to hand the signed-in account to another
+app (`account_config`). Local; upstream has neither.
+
+## Moving to a newer upstream
+
+Rebase the fork branch onto the new revision (NOTES.md, "Vendored crates"),
+after committing changes 16–18 and change 3's other-number fix to it (they're
+in this folder only for now, so `scripts/vendor-forks.sh check` reports them),
+and drop or shrink each commit whose change upstream now has. What to watch
+for, change by change:
 
 Upstream's `sign_app` and `install_app` take `increased_memory_limit: bool`, and
-iLoader 2.4.1 passes `true` for every app. A re-vendor has to keep change 13's
+iLoader 2.4.1 passes `true` for every app. A rebase has to keep change 13's
 `MemoryLimit`, or SideStore gets the capability too.
 
 Upstream fixed change 1 its own way in `baca89d` (per-extension profiles). Since
 isideload 0.5.0 (`fc7a81a`) it can also do what change 1 and change 12 do:
 `.extensions_behavior(ExtensionsBehaviorSelection::Fixed(ExtensionsBehavior::ReuseMain))`
 on the builder gives each extension the main profile and entitlements and
-registers no App ID for it. Its default is still `RegisterAll`, so a re-vendor
-has to set `ReuseMain`, as iLoader 2.4.0 does, or SideStore goes back to costing
+registers no App ID for it. Its default is still `RegisterAll`, so a rebase
+that drops changes 1 and 12 has to set `ReuseMain`, as iLoader 2.4.0 does, or SideStore goes back to costing
 2 App IDs.
 
 Change 7 is upstream on `main` from `5992f00` (isideload 0.4.0), without the
 `_CodeSignature` cleanup.
 
 Upstream still looks for app extensions in `PlugIns/` only (`326e562`), so a
-re-vendor has to keep change 14, and the vendored apple-codesign-quick with it,
+rebase has to keep change 14, and the vendored apple-codesign-quick with it,
 or apps with an extension in `Extensions/` fail to install again. An upstream
 pull request does the `bundle.rs` half of it: nab138/isideload#28 by
 LosFarmosCTL ("Load app extensions from both supported directories", open since
@@ -875,11 +986,11 @@ LosFarmosCTL ("Load app extensions from both supported directories", open since
 closed because Dadoum fixed it in the Tangled repository instead; crates.io
 still has only 0.1.0 (checked 2026-11-09).
 
-A re-vendor has to keep changes 16 and 17, which upstream doesn't have, or apps
-with an Apple Watch app, and IPAs whose files carry setuid or setgid, fail to
-install again.
+A rebase has to keep changes 16, 17 and 18, which upstream doesn't have, or
+apps with an Apple Watch app, and IPAs whose files carry setuid or setgid, fail
+to install again, and the Customize sheet's entitlements go unsigned.
 
-A re-vendor has to keep change 15 too, unless upstream gates those uses itself,
+A rebase has to keep change 15 too, unless upstream gates those uses itself,
 or `rust-core/Cargo.toml` has to turn `install` back on. Upstream pull request
 nab138/isideload#33 (opened 2026-11-09 from FrizzleM's fork) does that on top of
 `326e562`, where `sideloader.rs` also imports `DevicesApi` only for
@@ -888,7 +999,10 @@ needs `--features tokio-mt,fs-storage`.
 
 Change 2 is upstream on the `apple-codesign-quick` branch at `f6a4d5d` (what
 iLoader 2.3.3 pins) but was not on `main` (`b6d1113`) as of 2026-09-13. A
-re-vendor from `main` would bring the 503 back.
+rebase onto `main` that drops change 2 would bring the 503 back.
+
+Changes 19 and 20 are local; upstream `main` (`326e562`) has neither.
 
 Upstream's `README.md` is a symlink to the workspace root, which doesn't exist
-here; this file replaces it, and `readme` in `Cargo.toml` points at it.
+here; this file replaces it, and the fork's first commit points `readme` in
+`Cargo.toml` at it.

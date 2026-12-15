@@ -30,7 +30,7 @@ No computer: <a href="https://iamgasgass.github.io/iLoaderX/install.html">iamgas
 ---
 
 iLoader X is a fork of **[SideInstaller by FrizzleM](https://github.com/FrizzleM/SideInstaller)**
-(version 2.5.0, commit `e68ed76`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
+(version 2.6.0, commit `bea5f60`; first forked at 2.1.1, `141d7ee`), redistributed in source form under its
 [licence](LICENSE.md). It builds on SideInstaller's engine (on-device pairing, provisioning, signing and
 installing SideStore, LiveContainer and other IPAs), with every SideInstaller release merged in, and goes
 further:
@@ -380,7 +380,7 @@ image; `pages.yml` publishes `site/` to GitHub Pages (Settings › Pages › Sou
 
 ## What this fork changes
 
-Compared with SideInstaller 2.5.0 (`e68ed76`), as its licence asks:
+Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 
 - **Name**: “iLoader X” everywhere the app shows its name, in all ten languages
   (product/target `iLoaderX`, `iLoaderXTests`, `iLoaderXLiveActivity`; the
@@ -431,6 +431,14 @@ Compared with SideInstaller 2.5.0 (`e68ed76`), as its licence asks:
   the tunnel, and every check and message names Loopback) merged in the same way: its text says
   iLoader X and siboot X in all ten languages, and its Loopback links open
   iamgasgass.github.io/iLoaderX/loopback.html (`site/loopback.html`).
+- **SideInstaller 2.6.0** (**Customize** before signing: a custom IPA's name, icon, identifier,
+  tweaks from a `.deb`, `.dylib` or `.framework` with ElleKit for Substrate, entitlements, and the
+  builds' own under Install › Advanced and in Side by Side; iLoader's second anisette server
+  ani2.iloader.app; a text code Apple sent to another number; Wi-Fi on any `en` interface) merged in
+  the same way, its text saying iLoader X in all ten languages. What 2.6.0 took from iLoader X
+  (the certificate siboot X hands over, JIT following LiveContainer's relaunch, StikDebug's keep-alive
+  for a debug session) stays iLoader X's own code, with 2.6.0's two refinements: a relaunch quit
+  while it was looked for is ended, and no message once JIT is being quit.
 - **Tools › Pairing**, as siboot X's This iPhone: the Pairing file card shows name, model, iOS and
   UDID, from lockdown at the last connection (kept between launches), then Generate, Import and Export. **My apps › App IDs**,
   as siboot X's (after BariStore 1.3.4's): the team's App IDs soonest to expire first, each named

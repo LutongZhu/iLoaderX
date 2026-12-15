@@ -1595,7 +1595,7 @@ final class DeviceConnection {
     /// executables, code signatures and profiles are left out: signing rewrites
     /// or adds those. The install checks every staged file against the signed
     /// bundle, so a wrong guess here costs time, never a broken install.
-    func prestageUnsignedBundle(ipaPath: String) throws -> PrestagedBundle {
+    func prestageUnsignedBundle(ipaPath: String, leavingOut: [String] = []) throws -> PrestagedBundle {
         let url = URL(fileURLWithPath: ipaPath)
         guard let archive = IPALibrary.archiveFiles(at: url) else {
             throw fail("couldn't read \(url.lastPathComponent) as a zip archive")
@@ -1619,7 +1619,9 @@ final class DeviceConnection {
             let name = (relative as NSString).lastPathComponent
             guard !file.isExecutable, name != "Info.plist", name != "embedded.mobileprovision",
                   !name.hasSuffix(".dylib"), !relative.contains("_CodeSignature/"),
-                  file.size <= Self.prestageFileLimit else { continue }
+                  file.size <= Self.prestageFileLimit,
+                  !leavingOut.contains(where: { relative == $0 || relative.hasPrefix($0 + "/") })
+            else { continue }
             var parent = (relative as NSString).deletingLastPathComponent
             while !parent.isEmpty, directories.insert(parent).inserted {
                 parent = (parent as NSString).deletingLastPathComponent
@@ -2576,7 +2578,8 @@ final class DebugServerSession {
         return pid
     }
 
-    /// The processes running on the device, from DVT. Safe from any thread.
+    /// The processes running on the device, from DVT, to find an app again
+    /// when it relaunches itself (`JITSession`). Safe from any thread.
     func runningProcesses() throws -> [RunningProcess] {
         dvtLock.lock()
         defer { dvtLock.unlock() }

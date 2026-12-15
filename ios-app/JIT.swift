@@ -705,7 +705,9 @@ final class JITSession: @unchecked Sendable {
         }
         guard let found else {
             fresh.close()
-            log("JIT: no new copy of \(name) started within \(Int(Self.relaunchWait)) s.")
+            if !isQuitting {
+                log("JIT: no new copy of \(name) started within \(Int(Self.relaunchWait)) s.")
+            }
             return nil
         }
         relaunchesFollowed += 1
@@ -719,10 +721,13 @@ final class JITSession: @unchecked Sendable {
         lock.lock()
         debug = fresh
         pid = found.pid
+        let quitNow = quitRequested
         lock.unlock()
         self.process = found
         old.close()
         log("JIT: attached to the new copy of \(name) (PID \(found.pid)) \(String(format: "%.2f", Date().timeIntervalSince(started))) s after the old one ended; it opens the app with JIT.")
+        // Quit while the copy was looked for: `quit` found the old one.
+        if quitNow { try? fresh.kill(pid: found.pid) }
         report(.attachedTo(found.pid))
         // Ready for its own relaunch.
         prepareSpare(connection)

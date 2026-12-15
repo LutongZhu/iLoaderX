@@ -398,6 +398,7 @@ final class CertManager: ObservableObject {
         try? FileManager.default.removeItem(at: handoffCertificatePasswordURL)
         UserDefaults.standard.removeObject(forKey: handoffCertificatePasswordKey)
     }
+
     /// Tried this launch already, so a failure doesn't come back as a popup.
     private var triedHandoffCertificate = false
 
@@ -460,6 +461,8 @@ final class CertManager: ObservableObject {
 
     /// Signs with the first of `candidates` that the Apple ID's own
     /// certificates include. `notOnTeam` is the error when none is.
+    /// `passOverWrongPassword` is for one archive tried with several
+    /// passwords; `onDone` hears how it ended.
     @MainActor
     private func runImport(_ candidates: [ImportCandidate], title: String,
                            retryInstall: Bool, notOnTeam: String,
@@ -509,21 +512,29 @@ final class CertManager: ObservableObject {
 
     /// Imports the first of `candidates` that is one of the Apple ID's
     /// certificates. One that isn't is passed over while others are left; any
-    /// other failure stops.
+    /// other failure stops. With `passOverWrongPassword` the candidates are
+    /// one archive under several passwords: one that doesn't open it is passed
+    /// over instead, and one that isn't the Apple ID's stops, since the rest
+    /// would open the same certificate.
     @MainActor
     private func importFirstOnTeam(_ candidates: [ImportCandidate],
                                    passOverWrongPassword: Bool = false) async throws -> CertImportResult {
         for (index, candidate) in candidates.enumerated() {
-            if candidates.count > 1 { engine.log("Certificates: trying \(candidate.source) …") }
+            let last = index == candidates.count - 1
+            if candidates.count > 1 {
+                engine.log(passOverWrongPassword
+                    ? "Certificates: trying password \(index + 1) of \(candidates.count) …"
+                    : "Certificates: trying \(candidate.source) …")
+            }
             do {
                 return try await onQueue {
                     try self.performImport(p12: candidate.certificate.data,
                                            password: candidate.certificate.password)
                 }
-            } catch is ImportNotOnTeam where index < candidates.count - 1 && !passOverWrongPassword {
+            } catch is ImportNotOnTeam where !last && !passOverWrongPassword {
                 engine.log("Certificates: \(candidate.source) isn't one of this Apple ID's.")
-            } catch where passOverWrongPassword && index < candidates.count - 1 && Self.isWrongPassword(error) {
-                engine.log("Certificates: password \(index + 1) of \(candidates.count) didn't open \(candidate.source); trying the next.")
+            } catch let error where !last && passOverWrongPassword && Self.isWrongPassword(error) {
+                engine.log("Certificates: password \(index + 1) of \(candidates.count) didn't open \(candidate.source).")
             }
         }
         throw ImportNotOnTeam()
