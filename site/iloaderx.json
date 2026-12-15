@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.7.1",
+          "date": "2026-12-15T12:33:26Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.1/iLoaderX.ipa",
+          "localizedDescription": "**Customize before signing, tweaks and entitlements** (SideInstaller 2.6.0)\n\n- **Customize** a custom IPA before it is signed: its name, icon and identifier, tweaks from a .deb, .dylib or .framework (ElleKit is added for those that hook with Substrate), entitlements, and the frameworks and extensions to leave out. Install › Advanced › **Customize** does the same for SideStore, LiveContainer + SideStore, Madeira and AltStore, and Side by Side has it for a custom IPA; installs and refreshes are signed with your changes until you tap Reset.\n- **ani2.iloader.app**, iLoader's second anisette server, among the macOS-library servers.\n- Signing in works when Apple sends the text code to another number.\n- Wi-Fi is found on any en interface, not only en0.\n- JIT: a relaunched app found after Quit is ended, and no needless message while JIT is being quit.\n- Every new string translated in all nine languages.",
+          "size": 20111806,
+          "sha256": "67f3d1d7c16be5534e6b273db89899b2b8f7d2da3161dcdfbadd4d17721152e7",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.7.0",
           "date": "2026-12-10T19:05:12Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.0/iLoaderX.ipa",
@@ -147,11 +156,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.7.0",
-      "versionDate": "2026-12-10T19:05:12Z",
-      "versionDescription": "**Loopback in WireGuard, now that LocalDevVPN is gone** (SideInstaller 2.5.0)\n\n- LocalDevVPN was taken down from the App Store. iLoader X now works through [WireGuard](https://apps.apple.com/app/id1441195209) with Loopback.conf: iLoader X answers WireGuard itself, as its server at 127.0.0.1:51820, and hands every packet for 10.7.0.1 back to the iPhone, as SideStore's em_proxy does.\n- **Turn on Loopback** shows how wherever it's off: get WireGuard, share Loopback.conf to it, then turn Loopback on. Settings › Loopback has the same steps, shows which app carries it, and keeps LocalDevVPN's controls while it's installed. The file is also on [iamgasgass.github.io/iLoaderX/loopback.html](https://iamgasgass.github.io/iLoaderX/loopback.html).\n- Loopback.conf is SideStore.conf's tunnel, so SideStore's **EMProxy (WireGuard) Server** answers it too, and so does siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH).\n- WireGuard works only while iLoader X is open and stops in Airplane Mode, so **Mobile Data Mode** isn't offered through it; LocalDevVPN, where it's still installed, keeps working, Mobile Data Mode included.\n- When another app answers WireGuard (SideStore or siboot X, left open), iLoader X says to close it, and lets the port go itself when it's in the background with nothing to do.\n- Shortcuts, the problem report and every message that named LocalDevVPN now say Loopback; Is LocalDevVPN Connected is now **Is Loopback On**. Every new string translated in all nine languages.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.0/iLoaderX.ipa",
-      "size": 19519335,
+      "version": "1.7.1",
+      "versionDate": "2026-12-15T12:33:26Z",
+      "versionDescription": "**Customize before signing, tweaks and entitlements** (SideInstaller 2.6.0)\n\n- **Customize** a custom IPA before it is signed: its name, icon and identifier, tweaks from a .deb, .dylib or .framework (ElleKit is added for those that hook with Substrate), entitlements, and the frameworks and extensions to leave out. Install › Advanced › **Customize** does the same for SideStore, LiveContainer + SideStore, Madeira and AltStore, and Side by Side has it for a custom IPA; installs and refreshes are signed with your changes until you tap Reset.\n- **ani2.iloader.app**, iLoader's second anisette server, among the macOS-library servers.\n- Signing in works when Apple sends the text code to another number.\n- Wi-Fi is found on any en interface, not only en0.\n- JIT: a relaunched app found after Quit is ended, and no needless message while JIT is being quit.\n- Every new string translated in all nine languages.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.1/iLoaderX.ipa",
+      "size": 20111806,
       "appPermissions": {
         "entitlements": [],
         "privacy": {

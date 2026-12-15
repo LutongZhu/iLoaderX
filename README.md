@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.7.0** (2026-12-10) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.7.1** (2026-12-15) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -475,23 +475,23 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.7.0 (2026-12-10)
+### Latest: iLoader X 1.7.1 (2026-12-15)
 
-**Loopback in WireGuard, now that LocalDevVPN is gone** (SideInstaller 2.5.0)
+**Customize before signing, tweaks and entitlements** (SideInstaller 2.6.0)
 
-- LocalDevVPN was taken down from the App Store. iLoader X now works through [WireGuard](https://apps.apple.com/app/id1441195209) with Loopback.conf: iLoader X answers WireGuard itself, as its server at 127.0.0.1:51820, and hands every packet for 10.7.0.1 back to the iPhone, as SideStore's em_proxy does.
-- **Turn on Loopback** shows how wherever it's off: get WireGuard, share Loopback.conf to it, then turn Loopback on. Settings › Loopback has the same steps, shows which app carries it, and keeps LocalDevVPN's controls while it's installed. The file is also on [iamgasgass.github.io/iLoaderX/loopback.html](https://iamgasgass.github.io/iLoaderX/loopback.html).
-- Loopback.conf is SideStore.conf's tunnel, so SideStore's **EMProxy (WireGuard) Server** answers it too, and so does siboot X (2.8.0 in a-Shell and Node.js Lab, 1.6.0 in iSH).
-- WireGuard works only while iLoader X is open and stops in Airplane Mode, so **Mobile Data Mode** isn't offered through it; LocalDevVPN, where it's still installed, keeps working, Mobile Data Mode included.
-- When another app answers WireGuard (SideStore or siboot X, left open), iLoader X says to close it, and lets the port go itself when it's in the background with nothing to do.
-- Shortcuts, the problem report and every message that named LocalDevVPN now say Loopback; Is LocalDevVPN Connected is now **Is Loopback On**. Every new string translated in all nine languages.
+- **Customize** a custom IPA before it is signed: its name, icon and identifier, tweaks from a .deb, .dylib or .framework (ElleKit is added for those that hook with Substrate), entitlements, and the frameworks and extensions to leave out. Install › Advanced › **Customize** does the same for SideStore, LiveContainer + SideStore, Madeira and AltStore, and Side by Side has it for a custom IPA; installs and refreshes are signed with your changes until you tap Reset.
+- **ani2.iloader.app**, iLoader's second anisette server, among the macOS-library servers.
+- Signing in works when Apple sends the text code to another number.
+- Wi-Fi is found on any en interface, not only en0.
+- JIT: a relaunched app found after Quit is ended, and no needless message while JIT is being quit.
+- Every new string translated in all nine languages.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.0/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 18.6 MB · SHA-256 `07675004c46a12789f31573f145c229d33b9b4b984fc440e2cb16c52704d03e3` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.0/iLoaderX.tipa) | TrollStore |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.1/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 19.2 MB · SHA-256 `67f3d1d7c16be5534e6b273db89899b2b8f7d2da3161dcdfbadd4d17721152e7` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.1/iLoaderX.tipa) | TrollStore |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.0>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.1>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa` and `iLoaderX.tipa`:
