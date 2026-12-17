@@ -498,6 +498,10 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   (as `sibootx install <url> --lc`) asks, then opens the IPA in LiveContainer, unsigned; extensions'
   minimum iOS is lowered with the app's under Customize; Pair in Settings has **Import pairing file**
   for when “Pair with iLoader X” doesn't show.
+- **Customize a custom IPA as SideStore** (branch `xtools`): Install › Advanced › **Customize
+  *app*** opens the sheet on the imported IPA, with **Save**, as it does for SideStore; Install
+  then signs with the saved choices without the sheet in between (`Engine.customizeSelectedBuild`,
+  `IPACustomizationStore.forInstall(of:)`). An `iloaderx://install` link still shows it first.
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the

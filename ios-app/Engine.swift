@@ -585,6 +585,8 @@ final class Engine {
     private(set) var customIPAName: String?
     /// The build of iLoader X's own that the imported IPA is, if it is one.
     private(set) var customIPABuild: InstallSource?
+    /// The imported IPA's app (name, bundle ID), for Advanced › Customize.
+    private(set) var customIPAApp: IPALibrary.AppInfo?
     /// A custom IPA's install waiting on the Customize sheet: its icon, name,
     /// bundle ID and the rest, changed before signing (`CustomizeView`).
     var customizeRequest: CustomizeRequest?
@@ -732,7 +734,9 @@ final class Engine {
     /// `afterProbe` is set on the second pass, once a full-tunnel VPN's probe
     /// has answered. `customize` opens the Customize sheet first for a custom
     /// IPA, once nothing else stands in the way; its Install starts the run.
-    /// Retries and Shortcuts leave it off and sign with the saved choices.
+    /// Only `iloaderx://install` links ask for it: the Install tab signs a
+    /// custom IPA as it does SideStore, with what Advanced › Customize saved,
+    /// and so do retries and Shortcuts.
     @MainActor
     func runOneClick(afterProbe: Bool = false, customize: Bool = false) {
         guard !isRunning else { return }
@@ -880,11 +884,23 @@ final class Engine {
     /// or AltStore: opens the Customize sheet on the selected build, fetching
     /// it first when no copy is at hand. Its choices are saved for that app
     /// (`IPACustomizationStore.knownBuilds`) and applied when it's signed, by
-    /// Install and by refreshes alike.
+    /// Install and by refreshes alike. A custom IPA gets the same: the sheet
+    /// on the imported IPA, its choices saved in the store its signing reads
+    /// (`IPACustomizationStore.forInstall(of:)`), and Install signs with them
+    /// without asking again.
     @MainActor
     func customizeSelectedBuild() async {
         let src = installSource
-        guard src != .custom, !isRunning, !isPreparingBuildCustomize else { return }
+        guard !isRunning, !isPreparingBuildCustomize else { return }
+        if src == .custom {
+            guard let ipa = IPALibrary.customImport()?.url else {
+                setGuide(Guides.customIPA)
+                return
+            }
+            buildCustomizeError = nil
+            customizeRequest = CustomizeRequest(ipa: ipa, store: .forInstall(of: ipa), purpose: .save)
+            return
+        }
         let channel = selectedChannel
         let version = selectedVersion
         isPreparingBuildCustomize = true
@@ -919,6 +935,11 @@ final class Engine {
 
     /// True when Advanced › Customize has choices saved for `source`.
     func hasBuildCustomization(for source: InstallSource) -> Bool {
+        if source == .custom {
+            guard let ipa = IPALibrary.customImport()?.url, let app = customIPAApp,
+                  let saved = IPACustomizationStore.forInstall(of: ipa).load(bundleID: app.bundleID) else { return false }
+            return !saved.changesNothing
+        }
         guard let id = source.pairingBundleIDBase,
               let saved = IPACustomizationStore.knownBuilds.load(bundleID: id) else { return false }
         return !saved.changesNothing
@@ -2285,6 +2306,7 @@ final class Engine {
     private func showCustomImport(_ url: URL?) {
         customIPAName = url?.lastPathComponent
         customIPABuild = url.flatMap(IPALibrary.knownSource(ofIPAAt:))
+        customIPAApp = url.flatMap(IPALibrary.appInfo(at:))
     }
 
     /// Log the way past a failed download: rename a stray IPA, or fetch one

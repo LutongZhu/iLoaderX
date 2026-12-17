@@ -145,7 +145,8 @@ struct ContentView: View {
     /// custom IPA), or the optional pairing file (iOS 27 and above). A run
     /// can't take a change to either, so it's away while one goes.
     private var showsAdvanced: Bool {
-        !engine.isRunning && (engine.installSource != .custom || engine.canSelfPair)
+        !engine.isRunning
+            && (engine.installSource != .custom || engine.canSelfPair || engine.customIPAApp != nil)
     }
 
     /// Cascade index for items below the pairing-file card, shifted by one when
@@ -560,7 +561,9 @@ struct ContentView: View {
     /// run is going, so nothing waits on the animation.
     private func startInstall() {
         installPressed = false
-        engine.runOneClick(customize: true)
+        // A custom IPA installs as SideStore does: with what Advanced ›
+        // Customize saved, without the sheet in between.
+        engine.runOneClick()
     }
 
     /// The button under a run's progress once it has ended.
@@ -743,6 +746,10 @@ struct ContentView: View {
                     if engine.installSource != .custom {
                         versionOption
                         customizeOption
+                    } else if engine.customIPAApp != nil {
+                        // As SideStore's: changed here and saved, then
+                        // Install signs with it without asking.
+                        customizeOption
                     }
                     if engine.canSelfPair {
                         pairingFileOption
@@ -824,14 +831,15 @@ struct ContentView: View {
         return L("Latest (%@)", latest.title)
     }
 
-    /// Customize for SideStore, LiveContainer + SideStore, Madeira and AltStore:
-    /// the same changes as a custom IPA's sheet, saved for the build and
-    /// applied when it's signed. A custom IPA gets the sheet when it's installed.
+    /// Customize for SideStore, LiveContainer + SideStore, Madeira, AltStore
+    /// and a custom IPA alike: the sheet's changes, saved for the app and
+    /// applied when it's signed, by Install and by refreshes.
     private var customizeOption: some View {
         let source = engine.installSource
         let changed = engine.hasBuildCustomization(for: source)
+        let name = source == .custom ? engine.customIPAApp?.name ?? source.shortName : source.shortName
         return VStack(alignment: .leading, spacing: 12) {
-            Label(L("Customize %@", source.shortName), systemImage: "paintbrush")
+            Label(L("Customize %@", name), systemImage: "paintbrush")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
             Button {
