@@ -1901,6 +1901,31 @@ description and error from the link entirely and the title to 30 characters.
 Rust's `{:#?}` byte lists are put on one line by `LogRedactor` (a public key was
 35 lines of #100), after the redaction rules.
 
+## Tools › Devices: other iPhones on the same Wi-Fi (branch `xtools`)
+
+Ported from siboot X's `xtools` branch. The selected iPhone (`DeviceTargets.currentUDID`, key
+`deviceTarget`) decides where every connection goes: `Engine.deviceHost` is the other iPhone's
+saved address, `activePairingPath` its `Devices/<UDID>/pairing.plist`. Nothing else changes for
+this iPhone.
+
+- **Pairing**: `DevicesManager.pairPeer` waits for an RPPairing peer as Side by Side does, into
+  `pairing-new.plist` under a fresh identifier, and keeps it only if the peer isn't this iPhone's own
+  address and its UDID / identifier is the one expected. `rust-core/src/pairing.rs` now returns the
+  peer's `account_id` as `device_identifier`. Lockdown records are never minted for another iPhone
+  (`allowLockdownMinting: false`); the Developer Mode lockdown fallback and JIT stay on this iPhone.
+- **Finding it again** (`Engine.dial` / `connectOther`): the saved `ip:port` first (`probeConnect`);
+  if it doesn't answer, or the tunnel fails for a reason re-pairing can't help, a 4-second
+  `_remotepairing._tcp` browse (`NetworkStatus.remotePairingAdverts`, IPv4, TXT `identifier`) finds
+  it by its identifier, and the new address is noted (`how: .network`). A typed address
+  (`setAddress`) is knocked at and kept (`how: .typed`); a changed address drops the saved port.
+- **Network**: for another iPhone, Wi-Fi stands in for the Loopback tunnel (`reading(toOther:)`,
+  `tunnelUp`), the full-tunnel probe is skipped, and `ensureNetwork` waits for Wi-Fi.
+- **Per-device data**: `InstalledAppsLedger` keeps My apps per UDID (`installedApps.<UDID>` …);
+  Sideloaded apps and Profiles are forgotten when the selection changes.
+- Tests: `ios-tests/DeviceTargetsTests.swift` (registry, selection, address rules, adverts
+  sorting, days left) and `ProfileRowsTests.swift`; Rust `memory_check` tests in `sideloader.rs`.
+- Not done: a typed address only sets where to knock; there's no unicast mDNS query to it.
+
 ## Honest status summary
 
 Everything below the UI is real, wired end-to-end, and compiles for device +

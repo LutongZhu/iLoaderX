@@ -1776,4 +1776,147 @@ let italianStrings: [String: String] = [
     "Use the app's own icon": "Usa l'icona dell'app",
     "Use the app's own: %@": "Usa l'originale: %@",
     "iPad full screen": "Schermo intero su iPad",
+
+    // MARK: - Tools › Profiles, Tools › Devices, install links to LiveContainer
+
+    "%@ is at %@ now.": "%@ ora è a %@.",
+    "%@ is forgotten. Its own copy of the pairing stays on it until it's removed there: Settings › Privacy & Security › Developer Mode.":
+        "%@ è stato dimenticato. La sua copia dell'abbinamento resta su di lui finché non la rimuovi lì: Impostazioni › Privacy e sicurezza › Modalità sviluppatore.",
+    "%@ is this iPhone's own address. Type the other iPhone's: on it, Settings › Wi-Fi › ⓘ.":
+        "%@ è l'indirizzo di questo iPhone. Scrivi quello dell'altro iPhone: su di lui, Impostazioni › Wi-Fi › ⓘ.",
+    "%@ isn't on this Wi-Fi: iLoader X looked for it and didn't find it. Unlock it, keep it on the same Wi-Fi as this iPhone, then try again. Or type its address in Tools › Devices.":
+        "%@ non è su questa Wi-Fi: iLoader X l'ha cercato e non l'ha trovato. Sbloccalo, tienilo sulla stessa Wi-Fi di questo iPhone, poi riprova. Oppure scrivi il suo indirizzo in Strumenti › Dispositivi.",
+    "%@'s pairing and the list of apps iLoader X installed on it go. The apps stay on it.":
+        "Spariscono l'abbinamento di %@ e l'elenco delle app che iLoader X vi ha installato. Le app restano lì.",
+    "%d can go": "%d da rimuovere",
+    "%d days left": "%d giorni rimasti",
+    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.":
+        "%d iPhone su questa Wi-Fi non sono abbinati a iLoader X.",
+    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
+        "%d iPhone su questa Wi-Fi. Abbinane uno con Abbina un altro iPhone.",
+    "%d profile(s)": "%d profili",
+    "1 day left": "1 giorno rimasto",
+    "A refresh is running. Wait for it to finish, then try again.":
+        "È in corso un aggiornamento. Aspetta che finisca, poi riprova.",
+    "Address": "Indirizzo",
+    "An install is running. Wait for it to finish, then try again.":
+        "È in corso un'installazione. Aspetta che finisca, poi riprova.",
+    "Code": "Codice",
+    "Devices": "Dispositivi",
+    "Enter its passcode if it asks, then type the code iLoader X shows here.":
+        "Inserisci il suo codice se lo chiede, poi scrivi il codice che iLoader X mostra qui.",
+    "Every iPhone in the list is on this Wi-Fi.": "Tutti gli iPhone dell'elenco sono su questa Wi-Fi.",
+    "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
+        "Ogni profilo di provisioning su questo iPhone, con le app che copre. Con un Apple ID gratuito restano i profili di app eliminate da tempo, uno per ogni aggiornamento settimanale, e restano anche quelli scaduti. Quelli si possono rimuovere; un profilo wildcard resta finché è valido.",
+    "Forget": "Dimentica",
+    "Forget this iPhone?": "Dimenticare questo iPhone?",
+    "Found on this Wi-Fi at %@": "Trovato su questa Wi-Fi a %@",
+    "Install in LiveContainer?": "Installare in LiveContainer?",
+    "Installed by iLoader X": "Installate da iLoader X",
+    "Its address": "Il suo indirizzo",
+    "Its pairing is gone: the next install pairs it again from its Settings.":
+        "Il suo abbinamento non c'è più: la prossima installazione lo abbina di nuovo dalle sue Impostazioni.",
+    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
+        "JIT funziona solo su questo iPhone, e in Strumenti › Dispositivi è selezionato %@. Seleziona Questo iPhone lì, poi riprova.",
+    "Join Wi-Fi": "Collegati alla Wi-Fi",
+    "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
+        "Prima collegati alla Wi-Fi: gli altri iPhone si trovano sulla Wi-Fi di questo.",
+    "Join Wi-Fi first: the other iPhone pairs over the Wi-Fi both are on.":
+        "Prima collegati alla Wi-Fi: l'altro iPhone si abbina tramite la Wi-Fi su cui siete entrambi.",
+    "Join Wi-Fi: iLoader X reaches %@ over the Wi-Fi both iPhones are on.":
+        "Collegati alla Wi-Fi: iLoader X raggiunge %@ tramite la Wi-Fi su cui sono entrambi gli iPhone.",
+    "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
+        "Tieni entrambi gli iPhone sulla stessa Wi-Fi, e questo aperto su iLoader X.",
+    "Knocking at %@": "Busso a %@",
+    "Last reached": "Ultimo contatto",
+    "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
+        "LiveContainer su questo iPhone scaricherà questo .ipa e lo installerà al suo interno, senza firmarlo con il tuo Apple ID. Procedi solo se ti fidi della provenienza del link.",
+    "Load profiles": "Carica profili",
+    "Look on this Wi-Fi": "Cerca su questa Wi-Fi",
+    "Looking on this Wi-Fi": "Ricerca su questa Wi-Fi",
+    "No app installed by iLoader X": "Nessuna app installata da iLoader X",
+    "No other iPhone here: iLoader X found none on this Wi-Fi.":
+        "Nessun altro iPhone qui: iLoader X non ne ha trovati su questa Wi-Fi.",
+    "No other iPhone yet": "Ancora nessun altro iPhone",
+    "No profile to remove.": "Nessun profilo da rimuovere.",
+    "No profiles": "Nessun profilo",
+    "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
+        "Nessun “Abbina a iLoader X” dopo un minuto? Importa invece un file di abbinamento, creato da LL Pair: Developer Mode, SideStore, StikDebug o un computer.",
+    "None to remove": "Nessuno da rimuovere",
+    "Not known yet": "Non ancora noto",
+    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
+        "Non su questa Wi-Fi ora: %@. Un iPhone bloccato o in stop potrebbe non rispondere.",
+    "Not read yet": "Non ancora letto",
+    "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
+        "Nessuno risponde a %@ in questo momento. iLoader X lo tiene come indirizzo di %@, e lo cerca su questa Wi-Fi quando non risponde.",
+    "Nothing answers at %@. Is %@ on, unlocked and on this Wi-Fi? Type its address in Tools › Devices if it changed (Settings › Wi-Fi › ⓘ on it).":
+        "Nessuno risponde a %@. %@ è acceso, sbloccato e su questa Wi-Fi? Se il suo indirizzo è cambiato, scrivilo in Strumenti › Dispositivi (Impostazioni › Wi-Fi › ⓘ su di lui).",
+    "On %@": "Su %@",
+    "On %@, open Settings › Privacy & Security › Developer Mode.":
+        "Su %@, apri Impostazioni › Privacy e sicurezza › Modalità sviluppatore.",
+    "On this iPhone": "Su questo iPhone",
+    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
+        "Un iLoader X, più iPhone. Quello selezionato è dove lavorano la scheda Installa, Le mie app, App sideloadate, Profili e gli Strumenti. Un altro iPhone si raggiunge tramite la Wi-Fi su cui sono entrambi, senza Loopback: abbinalo una volta dalle sue Impostazioni, e iLoader X lo ritrova quando il suo indirizzo cambia.",
+    "Open in LiveContainer": "Apri in LiveContainer",
+    "Other devices": "Altri dispositivi",
+    "Pair %@ in its Settings": "Abbina %@ nelle sue Impostazioni",
+    "Pair another iPhone": "Abbina un altro iPhone",
+    "Pair another iPhone on this Wi-Fi to install on it from here.":
+        "Abbina un altro iPhone su questa Wi-Fi per installarci app da qui.",
+    "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
+        "Abbinato a %@. È selezionato: la scheda Installa, Le mie app e gli Strumenti ora lavorano su di lui.",
+    "Pairing didn't finish: %@": "L'abbinamento non è finito: %@",
+    "Profiles": "Profili",
+    "Reading its apps": "Lettura delle sue app",
+    "Reading the iPhone's profiles": "Lettura dei profili dell'iPhone",
+    "Remove the unneeded": "Rimuovi quelli inutili",
+    "Remove the unneeded profiles?": "Rimuovere i profili inutili?",
+    "Remove this profile?": "Rimuovere questo profilo?",
+    "Removed %d of %d profiles: %@": "Rimossi %d profili su %d: %@",
+    "Removed %d profiles.": "Rimossi %d profili.",
+    "Removed 1 profile.": "Rimosso 1 profilo.",
+    "Removing profile %d of %d": "Rimozione del profilo %d di %d",
+    "Replaced": "Sostituito",
+    "Select": "Seleziona",
+    "Selected": "Selezionato",
+    "Tap “Pair with %@” at the bottom.": "Tocca “Abbina a %@” in fondo.",
+    "That iPhone isn't in Tools › Devices any more.": "Quell'iPhone non è più in Strumenti › Dispositivi.",
+    "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
+        "Vanno via quelli scaduti, quelli che nessuna app usa e quelli sostituiti da uno più recente. Ogni app tiene il profilo con cui si apre.",
+    "The iPhone listed no apps, so iLoader X can't tell which profiles they use.":
+        "L'iPhone non ha elencato app, quindi iLoader X non può sapere quali profili usano.",
+    "The iPhone that paired didn't say which one it is (no UDID), so iLoader X can't keep it apart. Try again.":
+        "L'iPhone che si è abbinato non ha detto quale sia (nessun UDID), quindi iLoader X non può tenerlo distinto. Riprova.",
+    "The iPhone that paired is %@, not %@. Pair %@ from its own Settings.":
+        "L'iPhone che si è abbinato è %@, non %@. Abbina %@ dalle sue Impostazioni.",
+    "The iPhone that paired was this one. Pair from the other iPhone's Settings. This iPhone is paired under Tools › Pairing.":
+        "L'iPhone che si è abbinato era questo. Abbina dalle Impostazioni dell'altro iPhone. Questo iPhone si abbina in Strumenti › Abbinamento.",
+    "This iPhone": "Questo iPhone",
+    "This iPhone has no provisioning profiles.": "Questo iPhone non ha profili di provisioning.",
+    "To install on this iPhone instead, select This iPhone in Tools › Devices.":
+        "Per installare invece su questo iPhone, seleziona Questo iPhone in Strumenti › Dispositivi.",
+    "Unused": "Inutilizzato",
+    "Waiting for the other iPhone": "In attesa dell'altro iPhone",
+    "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
+        "Dove iLoader X raggiunge %@ su questa Wi-Fi. Lo trovi in Impostazioni › Wi-Fi › ⓘ su di lui. Quando cambia, iLoader X lo ritrova da solo, finché sono entrambi sulla stessa Wi-Fi.",
+    "Wildcard": "Wildcard",
+    "found on the network": "trovato in rete",
+    "from pairing": "dall'abbinamento",
+    "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
+        "iLoader X non sa dove sia %@. Scrivi il suo indirizzo in Strumenti › Dispositivi (Impostazioni › Wi-Fi › ⓘ su di lui), oppure abbinalo di nuovo.",
+    "iLoader X has no pairing for %@ any more. Pair it again in Tools › Devices, or tap Install, which pairs it first.":
+        "iLoader X non ha più un abbinamento per %@. Abbinalo di nuovo in Strumenti › Dispositivi, oppure tocca Installa, che prima lo abbina.",
+    "iLoader X has no pairing for that iPhone any more. Pair it again with Pair another iPhone.":
+        "iLoader X non ha più un abbinamento per quell'iPhone. Abbinalo di nuovo con Abbina un altro iPhone.",
+    "iLoader X is already waiting for an iPhone to pair with it, from the Install tab, the Pairing page, or Side by Side. Finish that pairing, or close and reopen iLoader X, then try again.":
+        "iLoader X sta già aspettando che un iPhone si abbini, dalla scheda Installa, dalla pagina Abbinamento o da Side by Side. Completa quell'abbinamento, oppure chiudi e riapri iLoader X, poi riprova.",
+    "iLoader X reaches %@ over Wi-Fi, without Loopback: join the same Wi-Fi it's on.":
+        "iLoader X raggiunge %@ tramite Wi-Fi, senza Loopback: collegati alla stessa Wi-Fi su cui si trova.",
+    "paired": "abbinato",
+    "the other iPhone": "l'altro iPhone",
+    "typed": "scritto a mano",
+    "“%@” goes from the iPhone. Nothing on it opens with this profile.":
+        "“%@” viene rimosso dall'iPhone. Niente su di esso si apre con questo profilo.",
+    "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
+        "“%@” non è un indirizzo di questa Wi-Fi. Sono quattro numeri separati da punti, come 192.168.1.20: sull'altro iPhone, Impostazioni › Wi-Fi › ⓘ.",
 ]

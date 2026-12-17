@@ -1765,4 +1765,147 @@ let portugueseStrings: [String: String] = [
     "Use the app's own icon": "Usar o ícone do app",
     "Use the app's own: %@": "Usar o original: %@",
     "iPad full screen": "Tela cheia no iPad",
+
+    // MARK: - Tools › Profiles, Tools › Devices, install links to LiveContainer
+
+    "%@ is at %@ now.": "%@ agora está em %@.",
+    "%@ is forgotten. Its own copy of the pairing stays on it until it's removed there: Settings › Privacy & Security › Developer Mode.":
+        "%@ foi esquecido. A cópia do pareamento dele continua nele até ser removida lá: Ajustes › Privacidade e Segurança › Modo de Desenvolvedor.",
+    "%@ is this iPhone's own address. Type the other iPhone's: on it, Settings › Wi-Fi › ⓘ.":
+        "%@ é o endereço deste iPhone. Digite o do outro iPhone: nele, Ajustes › Wi-Fi › ⓘ.",
+    "%@ isn't on this Wi-Fi: iLoader X looked for it and didn't find it. Unlock it, keep it on the same Wi-Fi as this iPhone, then try again. Or type its address in Tools › Devices.":
+        "%@ não está nesta Wi-Fi: o iLoader X procurou e não o encontrou. Desbloqueie-o, mantenha-o na mesma Wi-Fi deste iPhone e tente novamente. Ou digite o endereço dele em Ferramentas › Dispositivos.",
+    "%@'s pairing and the list of apps iLoader X installed on it go. The apps stay on it.":
+        "O pareamento de %@ e a lista de apps que o iLoader X instalou nele são apagados. Os apps continuam nele.",
+    "%d can go": "%d podem sair",
+    "%d days left": "Faltam %d dias",
+    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.":
+        "%d iPhone nesta Wi-Fi não estão pareados com o iLoader X.",
+    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
+        "%d iPhone nesta Wi-Fi. Pareie um com Parear outro iPhone.",
+    "%d profile(s)": "%d perfil(is)",
+    "1 day left": "Falta 1 dia",
+    "A refresh is running. Wait for it to finish, then try again.":
+        "Uma renovação está em andamento. Aguarde terminar e tente novamente.",
+    "Address": "Endereço",
+    "An install is running. Wait for it to finish, then try again.":
+        "Uma instalação está em andamento. Aguarde terminar e tente novamente.",
+    "Code": "Código",
+    "Devices": "Dispositivos",
+    "Enter its passcode if it asks, then type the code iLoader X shows here.":
+        "Digite o código dele se pedir, depois digite o código que o iLoader X mostra aqui.",
+    "Every iPhone in the list is on this Wi-Fi.": "Todos os iPhone da lista estão nesta Wi-Fi.",
+    "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
+        "Cada perfil de provisionamento deste iPhone, com os apps que ele cobre. Com um Apple ID gratuito, os perfis de apps apagados há muito tempo ficam, um por renovação semanal, e os expirados também. Esses podem sair; um perfil wildcard fica enquanto for válido.",
+    "Forget": "Esquecer",
+    "Forget this iPhone?": "Esquecer este iPhone?",
+    "Found on this Wi-Fi at %@": "Encontrado nesta Wi-Fi em %@",
+    "Install in LiveContainer?": "Instalar no LiveContainer?",
+    "Installed by iLoader X": "Instalados pelo iLoader X",
+    "Its address": "Endereço dele",
+    "Its pairing is gone: the next install pairs it again from its Settings.":
+        "O pareamento dele não existe mais: a próxima instalação o pareia de novo pelos Ajustes dele.",
+    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
+        "O JIT funciona só neste iPhone, e %@ está selecionado em Ferramentas › Dispositivos. Selecione Este iPhone lá e tente novamente.",
+    "Join Wi-Fi": "Conecte-se a uma Wi-Fi",
+    "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
+        "Conecte-se primeiro a uma Wi-Fi: os outros iPhone são procurados na Wi-Fi deste.",
+    "Join Wi-Fi first: the other iPhone pairs over the Wi-Fi both are on.":
+        "Conecte-se primeiro a uma Wi-Fi: o outro iPhone pareia pela Wi-Fi em que os dois estão.",
+    "Join Wi-Fi: iLoader X reaches %@ over the Wi-Fi both iPhones are on.":
+        "Conecte-se a uma Wi-Fi: o iLoader X alcança %@ pela Wi-Fi em que os dois iPhone estão.",
+    "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
+        "Mantenha os dois iPhone na mesma Wi-Fi, e este aberto no iLoader X.",
+    "Knocking at %@": "Chamando %@",
+    "Last reached": "Último contato",
+    "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
+        "O LiveContainer neste iPhone vai baixar este .ipa e instalá-lo dentro de si, sem assiná-lo com seu Apple ID. Continue só se confiar na origem do link.",
+    "Load profiles": "Carregar perfis",
+    "Look on this Wi-Fi": "Procurar nesta Wi-Fi",
+    "Looking on this Wi-Fi": "Procurando nesta Wi-Fi",
+    "No app installed by iLoader X": "Nenhum app instalado pelo iLoader X",
+    "No other iPhone here: iLoader X found none on this Wi-Fi.":
+        "Nenhum outro iPhone aqui: o iLoader X não encontrou nenhum nesta Wi-Fi.",
+    "No other iPhone yet": "Ainda nenhum outro iPhone",
+    "No profile to remove.": "Nenhum perfil para remover.",
+    "No profiles": "Nenhum perfil",
+    "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
+        "Nenhum “Parear com iLoader X” após um minuto? Importe um arquivo de pareamento, feito pelo LL Pair: Developer Mode, SideStore, StikDebug ou um computador.",
+    "None to remove": "Nada para remover",
+    "Not known yet": "Ainda não conhecido",
+    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
+        "Fora desta Wi-Fi agora: %@. Um iPhone bloqueado ou em repouso pode não responder.",
+    "Not read yet": "Ainda não lido",
+    "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
+        "Nada responde em %@ agora. O iLoader X o guarda como endereço de %@, e o procura nesta Wi-Fi quando não responde.",
+    "Nothing answers at %@. Is %@ on, unlocked and on this Wi-Fi? Type its address in Tools › Devices if it changed (Settings › Wi-Fi › ⓘ on it).":
+        "Nada responde em %@. %@ está ligado, desbloqueado e nesta Wi-Fi? Se o endereço mudou, digite-o em Ferramentas › Dispositivos (Ajustes › Wi-Fi › ⓘ nele).",
+    "On %@": "Em %@",
+    "On %@, open Settings › Privacy & Security › Developer Mode.":
+        "Em %@, abra Ajustes › Privacidade e Segurança › Modo de Desenvolvedor.",
+    "On this iPhone": "Neste iPhone",
+    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
+        "Um iLoader X, vários iPhone. A aba Instalar, Meus apps, Apps instalados por sideload, Perfis e as Ferramentas agem no selecionado. Outro iPhone é alcançado pela Wi-Fi em que os dois estão, sem Loopback: pareie-o uma vez pelos Ajustes dele, e o iLoader X o encontra de novo quando o endereço muda.",
+    "Open in LiveContainer": "Abrir no LiveContainer",
+    "Other devices": "Outros dispositivos",
+    "Pair %@ in its Settings": "Pareie %@ nos Ajustes dele",
+    "Pair another iPhone": "Parear outro iPhone",
+    "Pair another iPhone on this Wi-Fi to install on it from here.":
+        "Pareie outro iPhone desta Wi-Fi para instalar nele daqui.",
+    "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
+        "Pareado com %@. Ele está selecionado: a aba Instalar, Meus apps e as Ferramentas agora agem nele.",
+    "Pairing didn't finish: %@": "O pareamento não terminou: %@",
+    "Profiles": "Perfis",
+    "Reading its apps": "Lendo os apps dele",
+    "Reading the iPhone's profiles": "Lendo os perfis do iPhone",
+    "Remove the unneeded": "Remover os desnecessários",
+    "Remove the unneeded profiles?": "Remover os perfis desnecessários?",
+    "Remove this profile?": "Remover este perfil?",
+    "Removed %d of %d profiles: %@": "Removidos %d de %d perfis: %@",
+    "Removed %d profiles.": "%d perfis removidos.",
+    "Removed 1 profile.": "1 perfil removido.",
+    "Removing profile %d of %d": "Removendo o perfil %d de %d",
+    "Replaced": "Substituído",
+    "Select": "Selecionar",
+    "Selected": "Selecionado",
+    "Tap “Pair with %@” at the bottom.": "Toque em “Parear com %@” no final.",
+    "That iPhone isn't in Tools › Devices any more.": "Esse iPhone não está mais em Ferramentas › Dispositivos.",
+    "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
+        "Saem os expirados, os que nenhum app usa e os que um mais novo substituiu. Cada app mantém o perfil com que abre.",
+    "The iPhone listed no apps, so iLoader X can't tell which profiles they use.":
+        "O iPhone não listou nenhum app, então o iLoader X não sabe quais perfis eles usam.",
+    "The iPhone that paired didn't say which one it is (no UDID), so iLoader X can't keep it apart. Try again.":
+        "O iPhone pareado não disse qual é (sem UDID), então o iLoader X não consegue distingui-lo. Tente novamente.",
+    "The iPhone that paired is %@, not %@. Pair %@ from its own Settings.":
+        "O iPhone pareado é %@, não %@. Pareie %@ pelos próprios Ajustes dele.",
+    "The iPhone that paired was this one. Pair from the other iPhone's Settings. This iPhone is paired under Tools › Pairing.":
+        "O iPhone pareado foi este. Pareie pelos Ajustes do outro iPhone. Este iPhone é pareado em Ferramentas › Pareamento.",
+    "This iPhone": "Este iPhone",
+    "This iPhone has no provisioning profiles.": "Este iPhone não tem perfis de provisionamento.",
+    "To install on this iPhone instead, select This iPhone in Tools › Devices.":
+        "Para instalar neste iPhone, selecione Este iPhone em Ferramentas › Dispositivos.",
+    "Unused": "Sem uso",
+    "Waiting for the other iPhone": "Aguardando o outro iPhone",
+    "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
+        "Onde o iLoader X alcança %@ nesta Wi-Fi. Fica em Ajustes › Wi-Fi › ⓘ nele. Quando muda, o iLoader X o encontra sozinho, enquanto os dois estiverem na mesma Wi-Fi.",
+    "Wildcard": "Wildcard",
+    "found on the network": "encontrado na rede",
+    "from pairing": "do pareamento",
+    "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
+        "O iLoader X não sabe onde %@ está. Digite o endereço dele em Ferramentas › Dispositivos (Ajustes › Wi-Fi › ⓘ nele), ou pareie-o de novo.",
+    "iLoader X has no pairing for %@ any more. Pair it again in Tools › Devices, or tap Install, which pairs it first.":
+        "O iLoader X não tem mais pareamento para %@. Pareie-o de novo em Ferramentas › Dispositivos, ou toque em Instalar, que o pareia primeiro.",
+    "iLoader X has no pairing for that iPhone any more. Pair it again with Pair another iPhone.":
+        "O iLoader X não tem mais pareamento para esse iPhone. Pareie-o de novo com Parear outro iPhone.",
+    "iLoader X is already waiting for an iPhone to pair with it, from the Install tab, the Pairing page, or Side by Side. Finish that pairing, or close and reopen iLoader X, then try again.":
+        "O iLoader X já está esperando um iPhone parear com ele, pela aba Instalar, pela página Pareamento ou pelo Side by Side. Termine esse pareamento, ou feche e reabra o iLoader X, e tente novamente.",
+    "iLoader X reaches %@ over Wi-Fi, without Loopback: join the same Wi-Fi it's on.":
+        "O iLoader X alcança %@ por Wi-Fi, sem Loopback: conecte-se à mesma Wi-Fi em que ele está.",
+    "paired": "pareado",
+    "the other iPhone": "o outro iPhone",
+    "typed": "digitado",
+    "“%@” goes from the iPhone. Nothing on it opens with this profile.":
+        "“%@” sai do iPhone. Nada nele abre com este perfil.",
+    "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
+        "“%@” não é um endereço desta Wi-Fi. São quatro números com pontos, como 192.168.1.20: no outro iPhone, Ajustes › Wi-Fi › ⓘ.",
 ]

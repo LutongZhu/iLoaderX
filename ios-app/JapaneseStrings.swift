@@ -1733,4 +1733,141 @@ let japaneseStrings: [String: String] = [
     "Use the app's own icon": "アプリ本来のアイコンを使用",
     "Use the app's own: %@": "元の値を使用: %@",
     "iPad full screen": "iPad でフルスクリーン",
+
+    // MARK: - Tools › Profiles, Tools › Devices, install links to LiveContainer
+
+    "%@ is at %@ now.": "%@ は現在 %@ にあります。",
+    "%@ is forgotten. Its own copy of the pairing stays on it until it's removed there: Settings › Privacy & Security › Developer Mode.":
+        "%@ の登録を解除しました。そのiPhone側のペアリングのコピーは、そちらで削除するまで残ります：「設定」›「プライバシーとセキュリティ」›「デベロッパモード」。",
+    "%@ is this iPhone's own address. Type the other iPhone's: on it, Settings › Wi-Fi › ⓘ.":
+        "%@ はこのiPhone自身のアドレスです。もう一方のiPhoneのアドレスを入力してください：そのiPhoneで「設定」›「Wi-Fi」› ⓘ。",
+    "%@ isn't on this Wi-Fi: iLoader X looked for it and didn't find it. Unlock it, keep it on the same Wi-Fi as this iPhone, then try again. Or type its address in Tools › Devices.":
+        "%@ はこのWi-Fiにいません：iLoader Xが探しましたが見つかりませんでした。ロックを解除し、このiPhoneと同じWi-Fiにつないでから、もう一度お試しください。または「ツール › デバイス」でアドレスを入力してください。",
+    "%@'s pairing and the list of apps iLoader X installed on it go. The apps stay on it.":
+        "%@ のペアリングと、iLoader Xがそこにインストールしたアプリの一覧が削除されます。アプリはそのまま残ります。",
+    "%d can go": "%d 件を削除可能",
+    "%d days left": "残り %d 日",
+    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.": "このWi-FiにiLoader XとペアリングされていないiPhoneが %d 台あります。",
+    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
+        "このWi-FiにiPhoneが %d 台あります。「別のiPhoneとペアリング」でペアリングしてください。",
+    "%d profile(s)": "%d 件のプロファイル",
+    "1 day left": "残り 1 日",
+    "A refresh is running. Wait for it to finish, then try again.": "更新中です。完了するまで待ってから、もう一度お試しください。",
+    "Address": "アドレス",
+    "An install is running. Wait for it to finish, then try again.": "インストール中です。完了するまで待ってから、もう一度お試しください。",
+    "Code": "コード",
+    "Devices": "デバイス",
+    "Enter its passcode if it asks, then type the code iLoader X shows here.":
+        "求められたらそのiPhoneのパスコードを入力し、iLoader Xがここに表示するコードを入力してください。",
+    "Every iPhone in the list is on this Wi-Fi.": "一覧のすべてのiPhoneがこのWi-Fiにいます。",
+    "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
+        "このiPhoneのすべてのプロビジョニングプロファイルと、それが対象とするアプリです。無料のApple IDでは、とうに削除したアプリのプロファイルが毎週の更新ごとに1つずつ残り、期限切れのものも残ります。これらは削除できます。ワイルドカードのプロファイルは有効な間は残ります。",
+    "Forget": "登録解除",
+    "Forget this iPhone?": "このiPhoneの登録を解除しますか？",
+    "Found on this Wi-Fi at %@": "このWi-Fiの %@ で見つかりました",
+    "Install in LiveContainer?": "LiveContainerにインストールしますか？",
+    "Installed by iLoader X": "iLoader Xでインストール済み",
+    "Its address": "アドレス",
+    "Its pairing is gone: the next install pairs it again from its Settings.":
+        "ペアリングがありません：次回のインストール時に、そのiPhoneの「設定」から再度ペアリングします。",
+    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
+        "JITはこのiPhoneでのみ動作しますが、「ツール › デバイス」で %@ が選択されています。そこで「このiPhone」を選択してから、もう一度お試しください。",
+    "Join Wi-Fi": "Wi-Fiに接続",
+    "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
+        "まずWi-Fiに接続してください：ほかのiPhoneは、このiPhoneが接続しているWi-Fi上で探します。",
+    "Join Wi-Fi first: the other iPhone pairs over the Wi-Fi both are on.":
+        "まずWi-Fiに接続してください：もう一方のiPhoneは、両方が接続しているWi-Fi経由でペアリングします。",
+    "Join Wi-Fi: iLoader X reaches %@ over the Wi-Fi both iPhones are on.":
+        "Wi-Fiに接続してください：iLoader Xは両方のiPhoneが接続しているWi-Fi経由で %@ に接続します。",
+    "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
+        "両方のiPhoneを同じWi-Fiにつないだまま、このiPhoneではiLoader Xを開いたままにしてください。",
+    "Knocking at %@": "%@ に問い合わせ中",
+    "Last reached": "最終接続",
+    "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
+        "このiPhoneのLiveContainerがこの .ipa をダウンロードし、Apple IDで署名せずに自身の中にインストールします。リンクの出どころを信頼できる場合のみ続けてください。",
+    "Load profiles": "プロファイルを読み込む",
+    "Look on this Wi-Fi": "このWi-Fiで探す",
+    "Looking on this Wi-Fi": "このWi-Fiで検索中",
+    "No app installed by iLoader X": "iLoader Xでインストールしたアプリはありません",
+    "No other iPhone here: iLoader X found none on this Wi-Fi.": "ほかのiPhoneはありません：iLoader XはこのWi-Fiで1台も見つけられませんでした。",
+    "No other iPhone yet": "ほかのiPhoneはまだありません",
+    "No profile to remove.": "削除するプロファイルはありません。",
+    "No profiles": "プロファイルなし",
+    "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
+        "1分たっても「iLoader Xとペアリング」が表示されませんか？代わりに、LL Pair: Developer Mode、SideStore、StikDebug、またはコンピュータで作成したペアリングファイルを読み込んでください。",
+    "None to remove": "削除対象なし",
+    "Not known yet": "まだ不明",
+    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
+        "現在このWi-Fiにいません：%@。ロック中やスリープ中のiPhoneは応答しないことがあります。",
+    "Not read yet": "未読み込み",
+    "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
+        "現在 %@ から応答がありません。iLoader Xはこれを %@ のアドレスとして保存し、応答がないときはこのWi-Fiで探します。",
+    "Nothing answers at %@. Is %@ on, unlocked and on this Wi-Fi? Type its address in Tools › Devices if it changed (Settings › Wi-Fi › ⓘ on it).":
+        "%@ から応答がありません。%@ は電源が入り、ロックが解除され、このWi-Fiにつながっていますか？アドレスが変わった場合は「ツール › デバイス」で入力してください（そのiPhoneで「設定」›「Wi-Fi」› ⓘ）。",
+    "On %@": "%@ 上",
+    "On %@, open Settings › Privacy & Security › Developer Mode.": "%@ で「設定」›「プライバシーとセキュリティ」›「デベロッパモード」を開きます。",
+    "On this iPhone": "このiPhone上",
+    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
+        "1つのiLoader Xで複数のiPhoneを。「インストール」タブ、マイアプリ、サイドロード済みアプリ、プロファイル、ツールは選択したiPhoneで動作します。別のiPhoneにはLoopbackなしで、両方が接続しているWi-Fi経由で接続します：そのiPhoneの「設定」から一度ペアリングすれば、アドレスが変わってもiLoader Xが見つけ直します。",
+    "Open in LiveContainer": "LiveContainerで開く",
+    "Other devices": "ほかのデバイス",
+    "Pair %@ in its Settings": "%@ の「設定」でペアリング",
+    "Pair another iPhone": "別のiPhoneとペアリング",
+    "Pair another iPhone on this Wi-Fi to install on it from here.":
+        "このWi-Fiにある別のiPhoneとペアリングすると、ここからそのiPhoneにインストールできます。",
+    "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
+        "%@ とペアリングしました。選択済みです：「インストール」タブ、マイアプリ、ツールはそのiPhoneで動作します。",
+    "Pairing didn't finish: %@": "ペアリングが完了しませんでした：%@",
+    "Profiles": "プロファイル",
+    "Reading its apps": "アプリを読み込み中",
+    "Reading the iPhone's profiles": "iPhoneのプロファイルを読み込み中",
+    "Remove the unneeded": "不要なものを削除",
+    "Remove the unneeded profiles?": "不要なプロファイルを削除しますか？",
+    "Remove this profile?": "このプロファイルを削除しますか？",
+    "Removed %d of %d profiles: %@": "%d/%d 件のプロファイルを削除しました：%@",
+    "Removed %d profiles.": "%d 件のプロファイルを削除しました。",
+    "Removed 1 profile.": "1 件のプロファイルを削除しました。",
+    "Removing profile %d of %d": "プロファイルを削除中（%d/%d）",
+    "Replaced": "置き換え済み",
+    "Select": "選択",
+    "Selected": "選択中",
+    "Tap “Pair with %@” at the bottom.": "一番下の「%@ とペアリング」をタップします。",
+    "That iPhone isn't in Tools › Devices any more.": "そのiPhoneはもう「ツール › デバイス」にありません。",
+    "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
+        "期限切れのもの、どのアプリも使っていないもの、新しいものに置き換えられたものを削除します。各アプリは起動に使うプロファイルを保持します。",
+    "The iPhone listed no apps, so iLoader X can't tell which profiles they use.":
+        "iPhoneがアプリを1つも返さなかったため、iLoader Xはどのプロファイルが使われているか判断できません。",
+    "The iPhone that paired didn't say which one it is (no UDID), so iLoader X can't keep it apart. Try again.":
+        "ペアリングしたiPhoneが自身を示しませんでした（UDIDなし）。そのためiLoader Xは区別できません。もう一度お試しください。",
+    "The iPhone that paired is %@, not %@. Pair %@ from its own Settings.":
+        "ペアリングしたiPhoneは %@ で、%@ ではありません。%@ 自身の「設定」からペアリングしてください。",
+    "The iPhone that paired was this one. Pair from the other iPhone's Settings. This iPhone is paired under Tools › Pairing.":
+        "ペアリングしたのはこのiPhoneでした。もう一方のiPhoneの「設定」からペアリングしてください。このiPhoneは「ツール › ペアリング」でペアリングします。",
+    "This iPhone": "このiPhone",
+    "This iPhone has no provisioning profiles.": "このiPhoneにはプロビジョニングプロファイルがありません。",
+    "To install on this iPhone instead, select This iPhone in Tools › Devices.":
+        "代わりにこのiPhoneにインストールするには、「ツール › デバイス」で「このiPhone」を選択してください。",
+    "Unused": "未使用",
+    "Waiting for the other iPhone": "もう一方のiPhoneを待っています",
+    "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
+        "このWi-FiでiLoader Xが %@ に接続する場所です。そのiPhoneの「設定」›「Wi-Fi」› ⓘ にあります。変わっても、両方が同じWi-FiにいればiLoader Xが自動で見つけ直します。",
+    "Wildcard": "ワイルドカード",
+    "found on the network": "ネットワークで検出",
+    "from pairing": "ペアリングから",
+    "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
+        "iLoader Xは %@ の場所がわかりません。「ツール › デバイス」でアドレスを入力するか（そのiPhoneで「設定」›「Wi-Fi」› ⓘ）、もう一度ペアリングしてください。",
+    "iLoader X has no pairing for %@ any more. Pair it again in Tools › Devices, or tap Install, which pairs it first.":
+        "iLoader Xには %@ のペアリングがもうありません。「ツール › デバイス」で再度ペアリングするか、先にペアリングを行う「インストール」をタップしてください。",
+    "iLoader X has no pairing for that iPhone any more. Pair it again with Pair another iPhone.":
+        "iLoader XにはそのiPhoneのペアリングがもうありません。「別のiPhoneとペアリング」で再度ペアリングしてください。",
+    "iLoader X is already waiting for an iPhone to pair with it, from the Install tab, the Pairing page, or Side by Side. Finish that pairing, or close and reopen iLoader X, then try again.":
+        "iLoader Xは「インストール」タブ、ペアリングページ、またはSide by SideからのiPhoneのペアリングをすでに待っています。そのペアリングを完了するか、iLoader Xを閉じて開き直してから、もう一度お試しください。",
+    "iLoader X reaches %@ over Wi-Fi, without Loopback: join the same Wi-Fi it's on.":
+        "iLoader XはLoopbackなしでWi-Fi経由で %@ に接続します：同じWi-Fiに接続してください。",
+    "paired": "ペアリング済み",
+    "the other iPhone": "もう一方のiPhone",
+    "typed": "手入力",
+    "“%@” goes from the iPhone. Nothing on it opens with this profile.": "「%@」をiPhoneから削除します。このプロファイルで起動するものはありません。",
+    "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
+        "「%@」はこのWi-Fiのアドレスではありません。192.168.1.20 のように、ドットで区切った4つの数字です：もう一方のiPhoneで「設定」›「Wi-Fi」› ⓘ。",
 ]

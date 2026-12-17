@@ -461,6 +461,27 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   `.plist` pairing files (BariStore's export) open in the app. Tests:
   `reads_a_baristore_export_with_its_password` (an archive made with BariStore's own `pkcs12`)
   and `exports_a_modern_archive_for_baristore`.
+- **Tools › Devices** (branch `xtools`, as siboot X's): one iLoader X, several iPhones. Pair another
+  iPhone on the same Wi-Fi once, from its Settings › Privacy & Security › Developer Mode (remote
+  pairing, with a PIN), and select it: the Install tab, My apps, Sideloaded apps, Profiles and the
+  Tools then work on it over Wi-Fi, without Loopback. Its pairing is kept per UDID
+  (`Application Support/Devices/<UDID>/pairing.plist`, the list in `devices.json`); when its address
+  changes iLoader X finds it again on the Wi-Fi by the identifier it paired with
+  (`_remotepairing._tcp`, TXT `identifier`), or you type it (Settings › Wi-Fi › ⓘ on it). My apps
+  and its days left are kept per iPhone. JIT stays on this iPhone; lockdown pairing is never made
+  for another iPhone (`ios-app/DevicesView.swift`, `DeviceTargets.swift`,
+  `InstalledAppsLedger.swift`).
+- **Tools › Profiles** (branch `xtools`): every provisioning profile on the iPhone with the apps it
+  covers; Remove the unneeded takes away the expired ones, those no app uses and those a newer one
+  replaced, and each app keeps the profile it opens with (`ios-app/ProfilesView.swift`,
+  `ProfileRows.swift`).
+- **Increased Memory Limit** (branch `xtools`, checked against GetMoreRam): asked for with the other
+  capabilities in one PATCH, and judged by what the new provisioning profile actually grants
+  (`rust-core/src/sideloader.rs`, `entitlements.rs`).
+- **Install links to LiveContainer** (branch `xtools`): `iloaderx://install?url=…&lc=1`
+  (as `sibootx install <url> --lc`) asks, then opens the IPA in LiveContainer, unsigned; extensions'
+  minimum iOS is lowered with the app's under Customize; Pair in Settings has **Import pairing file**
+  for when “Pair with iLoader X” doesn't show.
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the

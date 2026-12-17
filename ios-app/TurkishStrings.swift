@@ -1705,4 +1705,146 @@ let turkishStrings: [String: String] = [
     "Use the app's own icon": "Uygulamanın kendi simgesini kullan",
     "Use the app's own: %@": "Orijinalini kullan: %@",
     "iPad full screen": "iPad'de tam ekran",
+
+    // MARK: - Tools › Profiles, Tools › Devices, install links to LiveContainer
+
+    "%@ is at %@ now.": "%@ artık %@ adresinde.",
+    "%@ is forgotten. Its own copy of the pairing stays on it until it's removed there: Settings › Privacy & Security › Developer Mode.":
+        "%@ unutuldu. Eşlemenin kendi kopyası, oradan kaldırılana kadar onda kalır: Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu.",
+    "%@ is this iPhone's own address. Type the other iPhone's: on it, Settings › Wi-Fi › ⓘ.":
+        "%@ bu iPhone'un kendi adresi. Diğer iPhone'unkini yazın: onda Ayarlar › Wi-Fi › ⓘ.",
+    "%@ isn't on this Wi-Fi: iLoader X looked for it and didn't find it. Unlock it, keep it on the same Wi-Fi as this iPhone, then try again. Or type its address in Tools › Devices.":
+        "%@ bu Wi-Fi'da değil: iLoader X aradı ama bulamadı. Kilidini açın, bu iPhone ile aynı Wi-Fi'da tutun ve yeniden deneyin. Ya da adresini Araçlar › Aygıtlar'a yazın.",
+    "%@'s pairing and the list of apps iLoader X installed on it go. The apps stay on it.":
+        "%@ eşlemesi ve iLoader X'in ona yüklediği uygulamaların listesi silinir. Uygulamalar onda kalır.",
+    "%d can go": "%d tanesi silinebilir",
+    "%d days left": "%d gün kaldı",
+    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.": "Bu Wi-Fi'daki %d iPhone iLoader X ile eşlenmemiş.",
+    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
+        "Bu Wi-Fi'da %d iPhone var. Birini Başka bir iPhone eşle ile eşleyin.",
+    "%d profile(s)": "%d profil",
+    "1 day left": "1 gün kaldı",
+    "A refresh is running. Wait for it to finish, then try again.":
+        "Bir yenileme sürüyor. Bitmesini bekleyin, sonra yeniden deneyin.",
+    "Address": "Adres",
+    "An install is running. Wait for it to finish, then try again.":
+        "Bir yükleme sürüyor. Bitmesini bekleyin, sonra yeniden deneyin.",
+    "Code": "Kod",
+    "Devices": "Aygıtlar",
+    "Enter its passcode if it asks, then type the code iLoader X shows here.":
+        "İsterse parolasını girin, sonra iLoader X'in burada gösterdiği kodu yazın.",
+    "Every iPhone in the list is on this Wi-Fi.": "Listedeki her iPhone bu Wi-Fi'da.",
+    "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
+        "Bu iPhone'daki her hazırlık profili ve kapsadığı uygulamalar. Ücretsiz bir Apple Kimliği ile uzun süre önce silinmiş uygulamaların profilleri her haftalık yenileme için bir tane olmak üzere kalır, süresi dolmuş olanlar da kalır. Bunlar silinebilir; wildcard profil geçerli olduğu sürece kalır.",
+    "Forget": "Unut",
+    "Forget this iPhone?": "Bu iPhone unutulsun mu?",
+    "Found on this Wi-Fi at %@": "Bu Wi-Fi'da %@ adresinde bulundu",
+    "Install in LiveContainer?": "LiveContainer'a yüklensin mi?",
+    "Installed by iLoader X": "iLoader X'in yükledikleri",
+    "Its address": "Adresi",
+    "Its pairing is gone: the next install pairs it again from its Settings.":
+        "Eşlemesi yok: sonraki yükleme onu Ayarlar'ından yeniden eşler.",
+    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
+        "JIT yalnızca bu iPhone'da çalışır ve Araçlar › Aygıtlar'da %@ seçili. Orada Bu iPhone'u seçin, sonra yeniden deneyin.",
+    "Join Wi-Fi": "Wi-Fi'a bağlanın",
+    "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
+        "Önce Wi-Fi'a bağlanın: diğer iPhone'lar bu iPhone'un bağlı olduğu Wi-Fi'da aranır.",
+    "Join Wi-Fi first: the other iPhone pairs over the Wi-Fi both are on.":
+        "Önce Wi-Fi'a bağlanın: diğer iPhone, ikisinin de bağlı olduğu Wi-Fi üzerinden eşlenir.",
+    "Join Wi-Fi: iLoader X reaches %@ over the Wi-Fi both iPhones are on.":
+        "Wi-Fi'a bağlanın: iLoader X, %@ aygıtına iki iPhone'un da bağlı olduğu Wi-Fi üzerinden ulaşır.",
+    "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
+        "İki iPhone'u aynı Wi-Fi'da, bunu da iLoader X açık şekilde tutun.",
+    "Knocking at %@": "%@ yoklanıyor",
+    "Last reached": "Son ulaşılan",
+    "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
+        "Bu iPhone'daki LiveContainer bu .ipa'yı indirip Apple Kimliğinizle imzalamadan kendi içine yükleyecek. Yalnızca bağlantının kaynağına güveniyorsanız devam edin.",
+    "Load profiles": "Profilleri yükle",
+    "Look on this Wi-Fi": "Bu Wi-Fi'da ara",
+    "Looking on this Wi-Fi": "Bu Wi-Fi'da aranıyor",
+    "No app installed by iLoader X": "iLoader X'in yüklediği uygulama yok",
+    "No other iPhone here: iLoader X found none on this Wi-Fi.":
+        "Burada başka iPhone yok: iLoader X bu Wi-Fi'da hiç bulamadı.",
+    "No other iPhone yet": "Henüz başka iPhone yok",
+    "No profile to remove.": "Kaldırılacak profil yok.",
+    "No profiles": "Profil yok",
+    "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
+        "Bir dakika sonra “iLoader X ile eşle” çıkmadı mı? Bunun yerine LL Pair: Developer Mode, SideStore, StikDebug veya bir bilgisayarla oluşturulmuş bir eşleme dosyası içe aktarın.",
+    "None to remove": "Kaldırılacak yok",
+    "Not known yet": "Henüz bilinmiyor",
+    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
+        "Şu an bu Wi-Fi'da değil: %@. Kilitli ya da uykudaki bir iPhone yanıt vermeyebilir.",
+    "Not read yet": "Henüz okunmadı",
+    "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
+        "Şu an %@ adresinde yanıt veren yok. iLoader X bunu %@ adresi olarak saklar ve yanıt vermediğinde onu bu Wi-Fi'da arar.",
+    "Nothing answers at %@. Is %@ on, unlocked and on this Wi-Fi? Type its address in Tools › Devices if it changed (Settings › Wi-Fi › ⓘ on it).":
+        "%@ adresinde yanıt veren yok. %@ açık, kilidi açılmış ve bu Wi-Fi'da mı? Adresi değiştiyse Araçlar › Aygıtlar'a yazın (onda Ayarlar › Wi-Fi › ⓘ).",
+    "On %@": "%@ üzerinde",
+    "On %@, open Settings › Privacy & Security › Developer Mode.":
+        "%@ üzerinde Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu'nu açın.",
+    "On this iPhone": "Bu iPhone'da",
+    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
+        "Tek iLoader X, birden çok iPhone. Yükle sekmesi, Uygulamalarım, Yan yüklenen uygulamalar, Profiller ve Araçlar seçili olanda çalışır. Başka bir iPhone'a, ikisinin de bağlı olduğu Wi-Fi üzerinden Loopback olmadan ulaşılır: onu bir kez Ayarlar'ından eşleyin, adresi değişince iLoader X onu yeniden bulur.",
+    "Open in LiveContainer": "LiveContainer'da aç",
+    "Other devices": "Diğer aygıtlar",
+    "Pair %@ in its Settings": "%@ aygıtını Ayarlar'ından eşleyin",
+    "Pair another iPhone": "Başka bir iPhone eşle",
+    "Pair another iPhone on this Wi-Fi to install on it from here.":
+        "Buradan yükleme yapmak için bu Wi-Fi'daki başka bir iPhone'u eşleyin.",
+    "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
+        "%@ ile eşlendi. Seçili: Yükle sekmesi, Uygulamalarım ve Araçlar artık onda çalışır.",
+    "Pairing didn't finish: %@": "Eşleme tamamlanmadı: %@",
+    "Profiles": "Profiller",
+    "Reading its apps": "Uygulamaları okunuyor",
+    "Reading the iPhone's profiles": "iPhone'un profilleri okunuyor",
+    "Remove the unneeded": "Gereksizleri kaldır",
+    "Remove the unneeded profiles?": "Gereksiz profiller kaldırılsın mı?",
+    "Remove this profile?": "Bu profil kaldırılsın mı?",
+    "Removed %d of %d profiles: %@": "%d/%d profil kaldırıldı: %@",
+    "Removed %d profiles.": "%d profil kaldırıldı.",
+    "Removed 1 profile.": "1 profil kaldırıldı.",
+    "Removing profile %d of %d": "Profil kaldırılıyor: %d/%d",
+    "Replaced": "Yenisiyle değişti",
+    "Select": "Seç",
+    "Selected": "Seçili",
+    "Tap “Pair with %@” at the bottom.": "En alttaki “%@ ile eşle”ye dokunun.",
+    "That iPhone isn't in Tools › Devices any more.": "O iPhone artık Araçlar › Aygıtlar'da değil.",
+    "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
+        "Süresi dolmuş olanlar, hiçbir uygulamanın kullanmadıkları ve yenisiyle değişenler silinir. Her uygulama açıldığı profili korur.",
+    "The iPhone listed no apps, so iLoader X can't tell which profiles they use.":
+        "iPhone hiç uygulama listelemedi, bu yüzden iLoader X hangi profilleri kullandıklarını bilemiyor.",
+    "The iPhone that paired didn't say which one it is (no UDID), so iLoader X can't keep it apart. Try again.":
+        "Eşlenen iPhone hangisi olduğunu söylemedi (UDID yok), bu yüzden iLoader X onu ayırt edemiyor. Yeniden deneyin.",
+    "The iPhone that paired is %@, not %@. Pair %@ from its own Settings.":
+        "Eşlenen iPhone %@, %@ değil. %@ aygıtını kendi Ayarlar'ından eşleyin.",
+    "The iPhone that paired was this one. Pair from the other iPhone's Settings. This iPhone is paired under Tools › Pairing.":
+        "Eşlenen iPhone bu iPhone'du. Diğer iPhone'un Ayarlar'ından eşleyin. Bu iPhone, Araçlar › Eşleme'de eşlenir.",
+    "This iPhone": "Bu iPhone",
+    "This iPhone has no provisioning profiles.": "Bu iPhone'da hazırlık profili yok.",
+    "To install on this iPhone instead, select This iPhone in Tools › Devices.":
+        "Bunun yerine bu iPhone'a yüklemek için Araçlar › Aygıtlar'da Bu iPhone'u seçin.",
+    "Unused": "Kullanılmıyor",
+    "Waiting for the other iPhone": "Diğer iPhone bekleniyor",
+    "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
+        "iLoader X'in bu Wi-Fi'da %@ aygıtına ulaştığı yer. Onda Ayarlar › Wi-Fi › ⓘ içinde bulunur. Değiştiğinde, ikisi aynı Wi-Fi'da olduğu sürece iLoader X onu kendiliğinden yeniden bulur.",
+    "Wildcard": "Wildcard",
+    "found on the network": "ağda bulundu",
+    "from pairing": "eşlemeden",
+    "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
+        "iLoader X %@ aygıtının nerede olduğunu bilmiyor. Adresini Araçlar › Aygıtlar'a yazın (onda Ayarlar › Wi-Fi › ⓘ) ya da yeniden eşleyin.",
+    "iLoader X has no pairing for %@ any more. Pair it again in Tools › Devices, or tap Install, which pairs it first.":
+        "iLoader X'te artık %@ için eşleme yok. Araçlar › Aygıtlar'da yeniden eşleyin ya da önce eşleme yapan Yükle'ye dokunun.",
+    "iLoader X has no pairing for that iPhone any more. Pair it again with Pair another iPhone.":
+        "iLoader X'te artık o iPhone için eşleme yok. Başka bir iPhone eşle ile yeniden eşleyin.",
+    "iLoader X is already waiting for an iPhone to pair with it, from the Install tab, the Pairing page, or Side by Side. Finish that pairing, or close and reopen iLoader X, then try again.":
+        "iLoader X, Yükle sekmesinden, Eşleme sayfasından ya da Side by Side'dan bir iPhone'un eşlenmesini zaten bekliyor. O eşlemeyi bitirin ya da iLoader X'i kapatıp yeniden açın, sonra yeniden deneyin.",
+    "iLoader X reaches %@ over Wi-Fi, without Loopback: join the same Wi-Fi it's on.":
+        "iLoader X %@ aygıtına Loopback olmadan Wi-Fi üzerinden ulaşır: onunla aynı Wi-Fi'a bağlanın.",
+    "paired": "eşlendi",
+    "the other iPhone": "diğer iPhone",
+    "typed": "elle yazıldı",
+    "“%@” goes from the iPhone. Nothing on it opens with this profile.":
+        "“%@” iPhone'dan silinir. Onda bu profille açılan hiçbir şey yok.",
+    "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
+        "“%@” bu Wi-Fi'da bir adres değil. 192.168.1.20 gibi noktalarla ayrılmış dört sayıdır: diğer iPhone'da Ayarlar › Wi-Fi › ⓘ.",
 ]

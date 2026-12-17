@@ -1780,4 +1780,147 @@ let frenchStrings: [String: String] = [
     "Use the app's own icon": "Utiliser l'icône de l'app",
     "Use the app's own: %@": "Utiliser l'original : %@",
     "iPad full screen": "Plein écran sur iPad",
+
+    // MARK: - Tools › Profiles, Tools › Devices, install links to LiveContainer
+
+    "%@ is at %@ now.": "%@ est maintenant à %@.",
+    "%@ is forgotten. Its own copy of the pairing stays on it until it's removed there: Settings › Privacy & Security › Developer Mode.":
+        "%@ est oublié. Sa propre copie du jumelage y reste tant qu'elle n'y est pas supprimée : Réglages › Confidentialité et sécurité › Mode développeur.",
+    "%@ is this iPhone's own address. Type the other iPhone's: on it, Settings › Wi-Fi › ⓘ.":
+        "%@ est l'adresse de cet iPhone. Saisissez celle de l'autre iPhone : sur celui-ci, Réglages › Wi-Fi › ⓘ.",
+    "%@ isn't on this Wi-Fi: iLoader X looked for it and didn't find it. Unlock it, keep it on the same Wi-Fi as this iPhone, then try again. Or type its address in Tools › Devices.":
+        "%@ n'est pas sur ce Wi-Fi : iLoader X l'a cherché sans le trouver. Déverrouillez-le, gardez-le sur le même Wi-Fi que cet iPhone, puis réessayez. Ou saisissez son adresse dans Outils › Appareils.",
+    "%@'s pairing and the list of apps iLoader X installed on it go. The apps stay on it.":
+        "Le jumelage de %@ et la liste des apps qu'iLoader X y a installées sont supprimés. Les apps y restent.",
+    "%d can go": "%d peuvent partir",
+    "%d days left": "%d jours restants",
+    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.":
+        "%d iPhone sur ce Wi-Fi ne sont pas jumelés avec iLoader X.",
+    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
+        "%d iPhone sur ce Wi-Fi. Jumelez-en un avec Jumeler un autre iPhone.",
+    "%d profile(s)": "%d profil(s)",
+    "1 day left": "1 jour restant",
+    "A refresh is running. Wait for it to finish, then try again.":
+        "Un renouvellement est en cours. Attendez qu'il se termine, puis réessayez.",
+    "Address": "Adresse",
+    "An install is running. Wait for it to finish, then try again.":
+        "Une installation est en cours. Attendez qu'elle se termine, puis réessayez.",
+    "Code": "Code",
+    "Devices": "Appareils",
+    "Enter its passcode if it asks, then type the code iLoader X shows here.":
+        "Saisissez son code d'accès s'il le demande, puis tapez le code qu'iLoader X affiche ici.",
+    "Every iPhone in the list is on this Wi-Fi.": "Tous les iPhone de la liste sont sur ce Wi-Fi.",
+    "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
+        "Chaque profil de provisionnement de cet iPhone, avec les apps qu'il couvre. Avec un identifiant Apple gratuit, les profils d'apps supprimées depuis longtemps restent, un par renouvellement hebdomadaire, ainsi que les profils expirés. Ceux-là peuvent partir ; un profil wildcard reste tant qu'il est valide.",
+    "Forget": "Oublier",
+    "Forget this iPhone?": "Oublier cet iPhone ?",
+    "Found on this Wi-Fi at %@": "Trouvé sur ce Wi-Fi à %@",
+    "Install in LiveContainer?": "Installer dans LiveContainer ?",
+    "Installed by iLoader X": "Installées par iLoader X",
+    "Its address": "Son adresse",
+    "Its pairing is gone: the next install pairs it again from its Settings.":
+        "Son jumelage n'existe plus : la prochaine installation le jumelle à nouveau depuis ses Réglages.",
+    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
+        "Le JIT ne fonctionne que sur cet iPhone, et %@ est sélectionné dans Outils › Appareils. Sélectionnez-y Cet iPhone, puis réessayez.",
+    "Join Wi-Fi": "Rejoignez un Wi-Fi",
+    "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
+        "Rejoignez d'abord un Wi-Fi : les autres iPhone sont recherchés sur le Wi-Fi de celui-ci.",
+    "Join Wi-Fi first: the other iPhone pairs over the Wi-Fi both are on.":
+        "Rejoignez d'abord un Wi-Fi : l'autre iPhone se jumelle via le Wi-Fi commun aux deux.",
+    "Join Wi-Fi: iLoader X reaches %@ over the Wi-Fi both iPhones are on.":
+        "Rejoignez un Wi-Fi : iLoader X joint %@ via le Wi-Fi commun aux deux iPhone.",
+    "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
+        "Gardez les deux iPhone sur le même Wi-Fi, et celui-ci ouvert sur iLoader X.",
+    "Knocking at %@": "Appel de %@",
+    "Last reached": "Dernier contact",
+    "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
+        "LiveContainer sur cet iPhone va télécharger ce .ipa et l'installer en lui-même, sans le signer avec votre identifiant Apple. Ne continuez que si vous faites confiance à la provenance du lien.",
+    "Load profiles": "Charger les profils",
+    "Look on this Wi-Fi": "Chercher sur ce Wi-Fi",
+    "Looking on this Wi-Fi": "Recherche sur ce Wi-Fi",
+    "No app installed by iLoader X": "Aucune app installée par iLoader X",
+    "No other iPhone here: iLoader X found none on this Wi-Fi.":
+        "Aucun autre iPhone ici : iLoader X n'en a trouvé aucun sur ce Wi-Fi.",
+    "No other iPhone yet": "Pas encore d'autre iPhone",
+    "No profile to remove.": "Aucun profil à supprimer.",
+    "No profiles": "Aucun profil",
+    "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
+        "Pas de « Jumeler avec iLoader X » après une minute ? Importez plutôt un fichier de jumelage, créé par LL Pair : Developer Mode, SideStore, StikDebug ou un ordinateur.",
+    "None to remove": "Rien à supprimer",
+    "Not known yet": "Pas encore connue",
+    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
+        "Pas sur ce Wi-Fi pour l'instant : %@. Un iPhone verrouillé ou en veille peut ne pas répondre.",
+    "Not read yet": "Pas encore lu",
+    "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
+        "Rien ne répond à %@ pour l'instant. iLoader X la garde comme adresse de %@, et le cherche sur ce Wi-Fi quand il ne répond pas.",
+    "Nothing answers at %@. Is %@ on, unlocked and on this Wi-Fi? Type its address in Tools › Devices if it changed (Settings › Wi-Fi › ⓘ on it).":
+        "Rien ne répond à %@. %@ est-il allumé, déverrouillé et sur ce Wi-Fi ? Saisissez son adresse dans Outils › Appareils si elle a changé (Réglages › Wi-Fi › ⓘ sur celui-ci).",
+    "On %@": "Sur %@",
+    "On %@, open Settings › Privacy & Security › Developer Mode.":
+        "Sur %@, ouvrez Réglages › Confidentialité et sécurité › Mode développeur.",
+    "On this iPhone": "Sur cet iPhone",
+    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
+        "Un iLoader X, plusieurs iPhone. L'onglet Installer, Mes apps, Apps sideloadées, Profils et les Outils agissent sur celui qui est sélectionné. Un autre iPhone est joint via le Wi-Fi commun aux deux, sans Loopback : jumelez-le une fois depuis ses Réglages, et iLoader X le retrouve quand son adresse change.",
+    "Open in LiveContainer": "Ouvrir dans LiveContainer",
+    "Other devices": "Autres appareils",
+    "Pair %@ in its Settings": "Jumelez %@ dans ses Réglages",
+    "Pair another iPhone": "Jumeler un autre iPhone",
+    "Pair another iPhone on this Wi-Fi to install on it from here.":
+        "Jumelez un autre iPhone de ce Wi-Fi pour y installer depuis ici.",
+    "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
+        "Jumelé avec %@. Il est sélectionné : l'onglet Installer, Mes apps et les Outils agissent maintenant sur lui.",
+    "Pairing didn't finish: %@": "Le jumelage n'a pas abouti : %@",
+    "Profiles": "Profils",
+    "Reading its apps": "Lecture de ses apps",
+    "Reading the iPhone's profiles": "Lecture des profils de l'iPhone",
+    "Remove the unneeded": "Supprimer les inutiles",
+    "Remove the unneeded profiles?": "Supprimer les profils inutiles ?",
+    "Remove this profile?": "Supprimer ce profil ?",
+    "Removed %d of %d profiles: %@": "%d profils sur %d supprimés : %@",
+    "Removed %d profiles.": "%d profils supprimés.",
+    "Removed 1 profile.": "1 profil supprimé.",
+    "Removing profile %d of %d": "Suppression du profil %d sur %d",
+    "Replaced": "Remplacé",
+    "Select": "Sélectionner",
+    "Selected": "Sélectionné",
+    "Tap “Pair with %@” at the bottom.": "Touchez « Jumeler avec %@ » tout en bas.",
+    "That iPhone isn't in Tools › Devices any more.": "Cet iPhone n'est plus dans Outils › Appareils.",
+    "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
+        "Les profils expirés, ceux qu'aucune app n'utilise et ceux qu'un plus récent a remplacés sont supprimés. Chaque app garde le profil avec lequel elle s'ouvre.",
+    "The iPhone listed no apps, so iLoader X can't tell which profiles they use.":
+        "L'iPhone n'a listé aucune app, donc iLoader X ne peut pas savoir quels profils elles utilisent.",
+    "The iPhone that paired didn't say which one it is (no UDID), so iLoader X can't keep it apart. Try again.":
+        "L'iPhone jumelé n'a pas dit lequel il est (pas d'UDID), donc iLoader X ne peut pas le distinguer. Réessayez.",
+    "The iPhone that paired is %@, not %@. Pair %@ from its own Settings.":
+        "L'iPhone jumelé est %@, pas %@. Jumelez %@ depuis ses propres Réglages.",
+    "The iPhone that paired was this one. Pair from the other iPhone's Settings. This iPhone is paired under Tools › Pairing.":
+        "L'iPhone jumelé était celui-ci. Jumelez depuis les Réglages de l'autre iPhone. Cet iPhone se jumelle dans Outils › Jumelage.",
+    "This iPhone": "Cet iPhone",
+    "This iPhone has no provisioning profiles.": "Cet iPhone n'a aucun profil de provisionnement.",
+    "To install on this iPhone instead, select This iPhone in Tools › Devices.":
+        "Pour installer plutôt sur cet iPhone, sélectionnez Cet iPhone dans Outils › Appareils.",
+    "Unused": "Inutilisé",
+    "Waiting for the other iPhone": "En attente de l'autre iPhone",
+    "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
+        "Là où iLoader X joint %@ sur ce Wi-Fi. Elle se trouve dans Réglages › Wi-Fi › ⓘ sur celui-ci. Quand elle change, iLoader X le retrouve seul, tant que les deux sont sur le même Wi-Fi.",
+    "Wildcard": "Wildcard",
+    "found on the network": "trouvée sur le réseau",
+    "from pairing": "du jumelage",
+    "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
+        "iLoader X ne sait pas où est %@. Saisissez son adresse dans Outils › Appareils (Réglages › Wi-Fi › ⓘ sur celui-ci), ou jumelez-le à nouveau.",
+    "iLoader X has no pairing for %@ any more. Pair it again in Tools › Devices, or tap Install, which pairs it first.":
+        "iLoader X n'a plus de jumelage pour %@. Jumelez-le à nouveau dans Outils › Appareils, ou touchez Installer, qui le jumelle d'abord.",
+    "iLoader X has no pairing for that iPhone any more. Pair it again with Pair another iPhone.":
+        "iLoader X n'a plus de jumelage pour cet iPhone. Jumelez-le à nouveau avec Jumeler un autre iPhone.",
+    "iLoader X is already waiting for an iPhone to pair with it, from the Install tab, the Pairing page, or Side by Side. Finish that pairing, or close and reopen iLoader X, then try again.":
+        "iLoader X attend déjà qu'un iPhone se jumelle avec lui, depuis l'onglet Installer, la page Jumelage ou Side by Side. Terminez ce jumelage, ou fermez et rouvrez iLoader X, puis réessayez.",
+    "iLoader X reaches %@ over Wi-Fi, without Loopback: join the same Wi-Fi it's on.":
+        "iLoader X joint %@ via le Wi-Fi, sans Loopback : rejoignez le même Wi-Fi que lui.",
+    "paired": "jumelé",
+    "the other iPhone": "l'autre iPhone",
+    "typed": "saisie",
+    "“%@” goes from the iPhone. Nothing on it opens with this profile.":
+        "« %@ » est supprimé de l'iPhone. Rien ne s'y ouvre avec ce profil.",
+    "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
+        "« %@ » n'est pas une adresse de ce Wi-Fi. Ce sont quatre nombres séparés par des points, comme 192.168.1.20 : sur l'autre iPhone, Réglages › Wi-Fi › ⓘ.",
 ]
