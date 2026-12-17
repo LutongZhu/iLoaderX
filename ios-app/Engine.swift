@@ -1397,7 +1397,7 @@ final class Engine {
                                            allowLockdownMinting: false, remotePort: other.port)
                     try? targets.remember(other.udid) { $0.seen = Date() }
                     return
-                } catch let error as DeviceConnection.TunnelError where !error.repairingCouldHelp && !other.identifier.isEmpty {
+                } catch let error as DeviceConnection.TunnelError where !error.repairingCouldHelp && other.canBeFound {
                     // Not there (another device has the address now, or its
                     // service moved): looked for below.
                     log("No link at \(other.ip) (\(short(error))).")
@@ -1405,7 +1405,7 @@ final class Engine {
                 }
             }
         }
-        guard !other.identifier.isEmpty else {
+        guard other.canBeFound else {
             throw EngineError.message(other.ip.isEmpty
                 ? L("iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.", other.title)
                 : L("Nothing answers at %@. Is %@ on, unlocked and on this Wi-Fi? Type its address in Tools › Devices if it changed (Settings › Wi-Fi › ⓘ on it).", other.ip, other.title))
@@ -1421,7 +1421,7 @@ final class Engine {
                                 : "\(other.ip) answers: \(adverts.map { "\($0.identifier.isEmpty ? "?" : $0.identifier) on \($0.port)" }.joined(separator: ", ")).")
         }
         if DeviceTargets.advert(for: other, in: adverts) == nil {
-            log("Looking for \(other.title) on this Wi-Fi by its identifier …")
+            log("Looking for \(other.title) on this Wi-Fi by its authTag …")
             adverts += NetworkStatus.remotePairingAdverts()
         }
         guard let found = DeviceTargets.advert(for: other, in: adverts) else {

@@ -16,10 +16,11 @@ import Foundation
 // certificate, the downloads, the sources) is shared.
 //
 // The list (Devices/devices.json) has, for each other iPhone, what pairing and
-// the connection told: its name, model, iOS, UDID, its RemotePairing
-// identifier (what its `_remotepairing._tcp` service publishes, how it's
-// recognized on the network: `RemotePairingBrowser`) and the last address it
-// answered at, with when and how that address was learned (pairing, the
+// the connection told: its name, model, iOS, UDID, the RemotePairing
+// identifier and altIRK pairing gave (the altIRK is how it's recognized on the
+// network: its `_remotepairing._tcp` service publishes an opaque identifier
+// with an authTag only that key makes, `authTagMatches`) and the last address
+// it answered at, with when and how that address was learned (pairing, the
 // network, or typed).
 //
 // Foundation only, so it's tested without a device.
@@ -41,8 +42,13 @@ struct OtherDevice: Codable, Equatable, Identifiable {
     /// Its model identifier, e.g. "iPhone16,2".
     var model: String = ""
     var ios: String = ""
-    /// Its RemotePairing identifier, "" when pairing didn't tell it.
+    /// Its RemotePairing identifier (its accountID), "" when pairing didn't
+    /// tell it.
     var identifier: String = ""
+    /// The altIRK it sent as it paired, 32 lower-case hex digits; "" when not
+    /// known (paired before iLoader X kept it). How it's recognized on the
+    /// network (`DeviceTargets.isAdvert(_:of:)`).
+    var altIRK: String = ""
     /// The last LAN IPv4 address it answered at, "" when none is known.
     var ip: String = ""
     /// The port its remote pairing service answered on, nil for the usual
@@ -68,6 +74,8 @@ struct OtherDevice: Codable, Equatable, Identifiable {
         model = (try? c.decodeIfPresent(String.self, forKey: .model)) ?? ""
         ios = (try? c.decodeIfPresent(String.self, forKey: .ios)) ?? ""
         identifier = (try? c.decodeIfPresent(String.self, forKey: .identifier)) ?? ""
+        let irk = (try? c.decodeIfPresent(String.self, forKey: .altIRK)) ?? ""
+        altIRK = DeviceTargets.altIRKBytes(irk) == nil ? "" : irk
         let ip = (try? c.decodeIfPresent(String.self, forKey: .ip)) ?? ""
         self.ip = DeviceTargets.validIPv4(ip) ? ip : ""
         port = (try? c.decodeIfPresent(UInt16.self, forKey: .port)).flatMap { $0 == 0 ? nil : $0 }
@@ -81,6 +89,10 @@ struct OtherDevice: Codable, Equatable, Identifiable {
     var osMajorVersion: Int? {
         ios.split(separator: ".").first.flatMap { Int($0) }
     }
+
+    /// Whether a look on this Wi-Fi can tell its `_remotepairing._tcp`
+    /// service: by its altIRK, else the identifier pairing gave.
+    var canBeFound: Bool { !altIRK.isEmpty || !identifier.isEmpty }
 
     /// Its name, else its model, else its UDID's start.
     var title: String {
@@ -323,24 +335,124 @@ final class DeviceTargets {
 
     /// One `_remotepairing._tcp` service seen on this Wi-Fi.
     struct Advert: Equatable {
-        /// What its TXT record publishes as `identifier`.
+        /// What its TXT record publishes as `identifier`: opaque, neither the
+        /// UDID nor the identifier pairing gave.
         let identifier: String
+        /// What its TXT record publishes as `authTag` (base64): made from
+        /// `identifier` with the altIRK of the iPhone that publishes it.
+        var authTag: String = ""
         let ip: String
         let port: UInt16
     }
 
-    /// The advert that is `device`'s: the one publishing its identifier.
-    /// Nil when it has none, or no advert has it.
+    // MARK: Whose an advert is
+
+    /// An altIRK as the list keeps it (32 hex digits) as its 16 bytes; nil
+    /// for anything else.
+    static func altIRKBytes(_ hex: String) -> [UInt8]? {
+        let digits = Array(hex.utf8)
+        guard digits.count == 32 else { return nil }
+        var out: [UInt8] = []
+        out.reserveCapacity(16)
+        var i = 0
+        while i < 32 {
+            guard let hi = hexValue(digits[i]), let lo = hexValue(digits[i + 1]) else { return nil }
+            out.append(hi << 4 | lo)
+            i += 2
+        }
+        return out
+    }
+
+    private static func hexValue(_ c: UInt8) -> UInt8? {
+        switch c {
+        case UInt8(ascii: "0")...UInt8(ascii: "9"): return c - UInt8(ascii: "0")
+        case UInt8(ascii: "a")...UInt8(ascii: "f"): return c - UInt8(ascii: "a") + 10
+        case UInt8(ascii: "A")...UInt8(ascii: "F"): return c - UInt8(ascii: "A") + 10
+        default: return nil
+        }
+    }
+
+    /// SipHash-2-4 (Aumasson & Bernstein) of `message` under `key` (16 bytes).
+    static func siphash24(key: [UInt8], message: [UInt8]) -> UInt64 {
+        precondition(key.count == 16, "SipHash takes a 16-byte key")
+        func word(_ bytes: ArraySlice<UInt8>) -> UInt64 {
+            bytes.enumerated().reduce(UInt64(0)) { $0 | UInt64($1.element) << (8 * UInt64($1.offset)) }
+        }
+        func rotl(_ x: UInt64, _ b: UInt64) -> UInt64 { x << b | x >> (64 - b) }
+        let k0 = word(key[0..<8]), k1 = word(key[8..<16])
+        var v0 = k0 ^ 0x736f6d6570736575, v1 = k1 ^ 0x646f72616e646f6d
+        var v2 = k0 ^ 0x6c7967656e657261, v3 = k1 ^ 0x7465646279746573
+        func round() {
+            v0 &+= v1; v1 = rotl(v1, 13) ^ v0; v0 = rotl(v0, 32)
+            v2 &+= v3; v3 = rotl(v3, 16) ^ v2
+            v0 &+= v3; v3 = rotl(v3, 21) ^ v0
+            v2 &+= v1; v1 = rotl(v1, 17) ^ v2; v2 = rotl(v2, 32)
+        }
+        let whole = message.count / 8 * 8
+        var at = 0
+        while at < whole {
+            let m = word(message[at..<at + 8])
+            v3 ^= m; round(); round(); v0 ^= m
+            at += 8
+        }
+        let last = word(message[whole...]) | UInt64(message.count & 0xFF) << 56
+        v3 ^= last; round(); round(); v0 ^= last
+        v2 ^= 0xFF
+        round(); round(); round(); round()
+        return v0 ^ v1 ^ v2 ^ v3
+    }
+
+    /// The 6-byte authTag an iPhone holding `altIRK` publishes with
+    /// `identifier`: SipHash-2-4(altIRK, identifier), its little-endian
+    /// result's first six bytes in reverse order (idevice's
+    /// `compute_auth_tag`, pymobiledevice3's). Nil for a key that isn't 16 bytes.
+    static func authTag(altIRK: [UInt8], identifier: String) -> [UInt8]? {
+        guard altIRK.count == 16 else { return nil }
+        let h = siphash24(key: altIRK, message: Array(identifier.utf8))
+        return (0..<6).map { UInt8(truncatingIfNeeded: h >> (8 * UInt64(5 - $0))) }
+    }
+
+    /// Whether `tag` (base64, as the TXT record has it) is the one the iPhone
+    /// holding `altIRK` (32 hex digits) publishes for `identifier`.
+    static func authTagMatches(altIRK: String, identifier: String, tag: String) -> Bool {
+        guard let key = altIRKBytes(altIRK), !identifier.isEmpty, !tag.isEmpty,
+              let raw = Data(base64Encoded: tag), raw.count == 6,
+              let mine = authTag(altIRK: key, identifier: identifier)
+        else { return false }
+        // Every byte compared, whatever the first that differs.
+        return zip(raw, mine).reduce(UInt8(0)) { $0 | ($1.0 ^ $1.1) } == 0
+    }
+
+    /// Whether `advert` is `device`'s `_remotepairing._tcp` service. Its
+    /// identifier is opaque, so its authTag decides: the one only `device`'s
+    /// altIRK makes for it. Paired before iLoader X kept the altIRK: an
+    /// identifier the same as the one pairing gave, or the address it last
+    /// answered at.
+    static func isAdvert(_ advert: Advert, of device: OtherDevice) -> Bool {
+        if !device.altIRK.isEmpty {
+            return authTagMatches(altIRK: device.altIRK, identifier: advert.identifier, tag: advert.authTag)
+        }
+        if !device.identifier.isEmpty, advert.identifier == device.identifier { return true }
+        return !device.ip.isEmpty && advert.ip == device.ip
+    }
+
+    /// Whether adverts can tell `device` apart from another iPhone: it has an
+    /// altIRK, and `advert` carries an authTag.
+    static func canTell(_ advert: Advert, from device: OtherDevice) -> Bool {
+        !device.altIRK.isEmpty && !advert.authTag.isEmpty
+    }
+
+    /// The advert that is `device`'s (`isAdvert(_:of:)`), nil when none is.
     static func advert(for device: OtherDevice, in adverts: [Advert]) -> Advert? {
-        guard !device.identifier.isEmpty else { return nil }
-        return adverts.first { $0.identifier == device.identifier }
+        adverts.first { isAdvert($0, of: device) }
     }
 
     /// What a look on this Wi-Fi found, for Tools › Devices: the adverts of
-    /// iPhones in the list, matched by identifier, and the others (each once),
-    /// leaving out this iPhone's own (an address it holds, or `ownIdentifier`).
-    static func sort(_ adverts: [Advert], known: [OtherDevice], ownAddresses: Set<String>,
-                     ownIdentifier: String? = nil) -> (known: [(OtherDevice, Advert)], unknown: [Advert]) {
+    /// iPhones in the list (`isAdvert(_:of:)`; one with an altIRK before one
+    /// matched by its address), and the others (each once), leaving out this
+    /// iPhone's own (an address it holds).
+    static func sort(_ adverts: [Advert], known: [OtherDevice], ownAddresses: Set<String>)
+        -> (known: [(OtherDevice, Advert)], unknown: [Advert]) {
         var seen = Set<String>()
         var knownOut: [(OtherDevice, Advert)] = []
         var unknown: [Advert] = []
@@ -349,8 +461,9 @@ final class DeviceTargets {
             guard !seen.contains(key) else { continue }
             seen.insert(key)
             if ownAddresses.contains(advert.ip) { continue }
-            if let ownIdentifier, !ownIdentifier.isEmpty, advert.identifier == ownIdentifier { continue }
-            if let device = known.first(where: { !$0.identifier.isEmpty && $0.identifier == advert.identifier }) {
+            let byTag = known.first { !$0.altIRK.isEmpty && isAdvert(advert, of: $0) }
+            if let device = byTag ?? known.first(where: { $0.altIRK.isEmpty && isAdvert(advert, of: $0) }),
+               !knownOut.contains(where: { $0.0.udid == device.udid }) {
                 knownOut.append((device, advert))
             } else {
                 unknown.append(advert)

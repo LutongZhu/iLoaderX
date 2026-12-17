@@ -136,23 +136,77 @@ struct DeviceTargetsTests {
         #expect(listed[1].seen == Date(timeIntervalSince1970: 1_800_000_000))
     }
 
-    @Test func advertsByIdentifier() {
+    /// The authTag a `_remotepairing._tcp` service publishes: SipHash-2-4's
+    /// own vector, the vectors rust-core checks against idevice's
+    /// `compute_auth_tag` (pairing.rs), and what isn't it.
+    @Test func authTag() {
+        let key = (0..<16).map(UInt8.init)
+        #expect(DeviceTargets.siphash24(key: key, message: (0..<15).map(UInt8.init)) == 0xa129ca6149be45e5)
+        #expect(DeviceTargets.siphash24(key: key, message: []) == 0x726fdb47dd0e0e31)
+        let hex = key.map { String(format: "%02x", $0) }.joined()
+        let id = "5A7B2C9D-1E3F-4A5B-8C7D-9E0F1A2B3C4D"
+        #expect(Data(DeviceTargets.authTag(altIRK: key, identifier: id)!).base64EncodedString() == "FOfW5DSk")
+        #expect(DeviceTargets.authTagMatches(altIRK: hex, identifier: id, tag: "FOfW5DSk"))
+        #expect(DeviceTargets.authTagMatches(altIRK: hex.uppercased(), identifier: id, tag: "FOfW5DSk"))
+        // idevice's own test vector (peer_device.rs): an iPhone's altIRK, identifier and authTag.
+        let irk = Data(base64Encoded: "Mgp6ZGPzXM2ku9br46vsiw==")!.map { String(format: "%02x", $0) }.joined()
+        #expect(DeviceTargets.authTagMatches(altIRK: irk, identifier: "2BE6E510-0325-4365-923E-B14C6F57DB3A",
+                                             tag: "kXjlTr2l"))
+        for (k, i, t) in [(String(repeating: "78", count: 16), id, "FOfW5DSk"), (hex, id + "0", "FOfW5DSk"),
+                          (hex, id, "FOfW5DSl"), (hex, id, "not base64!"), (hex, id, ""), (hex, "", "FOfW5DSk"),
+                          (String(hex.dropLast(2)), id, "FOfW5DSk"), ("", id, "FOfW5DSk"),
+                          (String(repeating: "zz", count: 16), id, "FOfW5DSk"),
+                          (hex, id, Data("1234567".utf8).base64EncodedString())] {
+            #expect(!DeviceTargets.authTagMatches(altIRK: k, identifier: i, tag: t), "\(k) \(i) \(t)")
+        }
+        #expect(DeviceTargets.authTag(altIRK: Array(key.prefix(15)), identifier: id) == nil)
+    }
+
+    /// Whose an advert is: its identifier is opaque, the authTag its altIRK
+    /// makes says; one paired before the altIRK was kept, by the identifier
+    /// pairing gave or the address it last answered at.
+    @Test func advertsByAuthTag() throws {
+        func tag(_ id: String, _ byte: UInt8) -> String {
+            Data(DeviceTargets.authTag(altIRK: Array(repeating: byte, count: 16), identifier: id)!).base64EncodedString()
+        }
         var anna = OtherDevice(udid: Self.udidA)
         anna.identifier = "ID-A"
-        let ben = OtherDevice(udid: Self.udidB)   // paired without an identifier
+        anna.altIRK = String(repeating: "6b", count: 16)
+        var ben = OtherDevice(udid: Self.udidB)    // paired before the altIRK was kept
+        ben.identifier = "ID-B"
+        ben.ip = "192.168.1.70"
         let adverts = [
-            DeviceTargets.Advert(identifier: "ID-A", ip: "192.168.1.50", port: 49152),
-            DeviceTargets.Advert(identifier: "ID-A", ip: "192.168.1.50", port: 49152),
-            DeviceTargets.Advert(identifier: "ID-ME", ip: "192.168.1.10", port: 49152),
-            DeviceTargets.Advert(identifier: "ID-OWN", ip: "192.168.1.11", port: 49152),
-            DeviceTargets.Advert(identifier: "ID-C", ip: "192.168.1.60", port: 50000),
+            // The identifier pairing gave, with someone else's authTag: not Anna.
+            DeviceTargets.Advert(identifier: "ID-A", authTag: tag("ID-A", 1), ip: "192.168.1.40", port: 49152),
+            DeviceTargets.Advert(identifier: "OPAQUE-A", authTag: tag("OPAQUE-A", 0x6b), ip: "192.168.1.50", port: 49152),
+            DeviceTargets.Advert(identifier: "OPAQUE-A", authTag: tag("OPAQUE-A", 0x6b), ip: "192.168.1.50", port: 49152),
+            DeviceTargets.Advert(identifier: "OPAQUE-ME", authTag: tag("OPAQUE-ME", 2), ip: "192.168.1.10", port: 49152),
+            DeviceTargets.Advert(identifier: "OPAQUE-B", authTag: tag("OPAQUE-B", 3), ip: "192.168.1.70", port: 49152),
+            DeviceTargets.Advert(identifier: "OPAQUE-C", authTag: tag("OPAQUE-C", 4), ip: "192.168.1.60", port: 50000),
         ]
         #expect(DeviceTargets.advert(for: anna, in: adverts)?.ip == "192.168.1.50")
-        #expect(DeviceTargets.advert(for: ben, in: adverts) == nil)
-        let sorted = DeviceTargets.sort(adverts, known: [anna, ben], ownAddresses: ["192.168.1.10"],
-                                        ownIdentifier: "ID-OWN")
-        #expect(sorted.known.map(\.0.udid) == [Self.udidA])
-        #expect(sorted.unknown.map(\.identifier) == ["ID-C"])
+        #expect(DeviceTargets.advert(for: ben, in: adverts)?.ip == "192.168.1.70")
+        #expect(DeviceTargets.canTell(adverts[0], from: anna))
+        #expect(!DeviceTargets.canTell(adverts[0], from: ben))
+        var nobody = OtherDevice(udid: "00008110-00000000000000C3")
+        #expect(DeviceTargets.advert(for: nobody, in: adverts) == nil)
+        #expect(!nobody.canBeFound)
+        nobody.identifier = "ID-B"
+        #expect(DeviceTargets.advert(for: nobody, in: [DeviceTargets.Advert(identifier: "ID-B", ip: "10.0.0.2", port: 1)])?.ip
+                == "10.0.0.2")
+        let sorted = DeviceTargets.sort(adverts, known: [anna, ben], ownAddresses: ["192.168.1.10"])
+        #expect(sorted.known.map(\.0.udid) == [Self.udidA, Self.udidB])
+        #expect(sorted.known.map(\.1.ip) == ["192.168.1.50", "192.168.1.70"])
+        #expect(sorted.unknown.map(\.identifier) == ["ID-A", "OPAQUE-C"])
+
+        // Kept in the list, and an altIRK that isn't one read as none.
+        let (targets, _, root) = try targets()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try targets.remember(Self.udidA) { $0.altIRK = anna.altIRK }
+        #expect(targets.find(Self.udidA)?.altIRK == anna.altIRK)
+        let decoded = try JSONDecoder().decode(OtherDevice.self,
+                                               from: Data(#"{"udid":"x","altIRK":"nothex"}"#.utf8))
+        #expect(decoded.altIRK == "")
     }
 
     @Test func daysLeft() {

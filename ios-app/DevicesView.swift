@@ -225,6 +225,7 @@ final class DevicesManager: ObservableObject {
         if let expecting {
             let same = paired.udid == expecting.udid
                 || (!paired.identifier.isEmpty && paired.identifier == expecting.identifier)
+                || (!paired.altIRK.isEmpty && paired.altIRK == expecting.altIRK)
                 || (paired.udid.isEmpty && paired.identifier.isEmpty)
             guard same else {
                 discard()
@@ -244,6 +245,8 @@ final class DevicesManager: ObservableObject {
             if !paired.deviceName.isEmpty { device.name = paired.deviceName }
             if !paired.deviceModel.isEmpty { device.model = paired.deviceModel }
             if !paired.identifier.isEmpty { device.identifier = paired.identifier }
+            // How it's recognized on this Wi-Fi from now on (its authTag).
+            if DeviceTargets.altIRKBytes(paired.altIRK) != nil { device.altIRK = paired.altIRK.lowercased() }
             device.pairedAt = now
         }
         if DeviceTargets.validIPv4(paired.address) {
@@ -256,8 +259,9 @@ final class DevicesManager: ObservableObject {
 
     // MARK: Finding them on this Wi-Fi
 
-    /// Looks for the listed iPhones on this Wi-Fi by their identifier, and
-    /// keeps the address each has now.
+    /// Looks for the listed iPhones on this Wi-Fi, each recognized by the
+    /// authTag its altIRK makes (`DeviceTargets.isAdvert(_:of:)`), and keeps
+    /// the address each has now.
     func lookAround() {
         guard !isWorking else { return }
         isWorking = true
@@ -305,9 +309,10 @@ final class DevicesManager: ObservableObject {
     // MARK: A typed address
 
     /// Keeps `typed` as `udid`'s address. It's asked directly which pairing
-    /// service it has: `udid`'s own (by the identifier its pairing gave) is
-    /// kept with its port; another iPhone's is refused; with no answer, the
-    /// usual port is knocked at and the address kept either way.
+    /// service it has: `udid`'s own (by the authTag its altIRK makes) is kept
+    /// with its port; another iPhone's is refused; with no answer, or one
+    /// that can't be told apart (an iPhone paired before iLoader X kept its
+    /// altIRK), the usual port is knocked at and the address kept either way.
     func setAddress(_ typed: String, for udid: String) {
         let ip = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         lastError = nil
@@ -336,8 +341,8 @@ final class DevicesManager: ObservableObject {
             let device = targets.find(udid)
             let name = device?.title ?? ip
             let mine = device.flatMap { DeviceTargets.advert(for: $0, in: adverts) }
-            if mine == nil, let device, !device.identifier.isEmpty, !adverts.isEmpty,
-               adverts.allSatisfy({ !$0.identifier.isEmpty }) {
+            if mine == nil, let device, !adverts.isEmpty,
+               adverts.allSatisfy({ DeviceTargets.canTell($0, from: device) }) {
                 // Another iPhone's service answers there: not kept.
                 lastError = L("The iPhone at %@ isn't %@: the pairing service there is another iPhone's. Check the address on %@: Settings › Wi-Fi › ⓘ.", ip, name, name)
                 return

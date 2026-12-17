@@ -66,9 +66,15 @@ typedef struct {
     char *host_alt_irk_hex;
     // The address the device connected from: its IP on this network.
     char *device_address;
-    // The device's RemotePairing identifier: what its _remotepairing._tcp
-    // service publishes as `identifier`.
+    // The device's RemotePairing identifier (its accountID). Not what its
+    // _remotepairing._tcp service publishes as `identifier`: that one is
+    // opaque; device_alt_irk_hex recognizes the device there.
     char *device_identifier;
+    // The altIRK the device sent, 32 hex digits: the authTag its
+    // _remotepairing._tcp service publishes is made with it (SipHash-2-4 over
+    // that service's identifier, which is opaque), so it's how the device is
+    // recognized on the network.
+    char *device_alt_irk_hex;
 } SIPairResult;
 
 // Stops one si_pairing_run_host call from another thread.

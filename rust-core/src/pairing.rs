@@ -48,10 +48,15 @@ pub struct PairResult {
     pub host_alt_irk_hex: *mut c_char,
     /// The address the device connected from: its IP on this network.
     pub device_address: *mut c_char,
-    /// The device's RemotePairing identifier (its accountID): what its own
-    /// `_remotepairing._tcp` service publishes as `identifier`, so it can be
-    /// recognized on the network at a new address.
+    /// The device's RemotePairing identifier (its accountID). Not what its
+    /// `_remotepairing._tcp` service publishes as `identifier`: that one is
+    /// opaque; `device_alt_irk_hex` recognizes the device there.
     pub device_identifier: *mut c_char,
+    /// The altIRK the device sent (32 hex digits): its `_remotepairing._tcp`
+    /// service's identifier is opaque, and the authTag it publishes with it
+    /// is made with this key (`compute_auth_tag`), so it's how the device is
+    /// recognized on the network.
+    pub device_alt_irk_hex: *mut c_char,
 }
 
 impl PairResult {
@@ -65,6 +70,7 @@ impl PairResult {
             host_alt_irk_hex: ptr::null_mut(),
             device_address: ptr::null_mut(),
             device_identifier: ptr::null_mut(),
+            device_alt_irk_hex: ptr::null_mut(),
         }
     }
 }
@@ -203,6 +209,7 @@ pub unsafe fn run_host(
             (*out).host_alt_irk_hex = cstr(res.host_alt_irk_hex);
             (*out).device_address = cstr(res.address);
             (*out).device_identifier = cstr(res.identifier);
+            (*out).device_alt_irk_hex = cstr(res.device_alt_irk_hex);
             0
         }
         Err(Failure::Failed(e)) => {
@@ -228,6 +235,7 @@ struct Paired {
     host_alt_irk_hex: String,
     address: String,
     identifier: String,
+    device_alt_irk_hex: String,
 }
 
 /// The run on its own runtime, blocking. A panic in it, idevice's code
@@ -453,6 +461,7 @@ async fn save(n: Negotiated, out_path: &str) -> Result<Paired, String> {
         // The device dialled us over the network, so this is where to reach it.
         address: n.peer_addr.ip().to_canonical().to_string(),
         identifier: n.peer.account_id,
+        device_alt_irk_hex: hex(&n.peer.alt_irk),
     })
 }
 
@@ -519,6 +528,7 @@ pub unsafe fn result_free(r: *mut PairResult) {
         (*r).host_alt_irk_hex,
         (*r).device_address,
         (*r).device_identifier,
+        (*r).device_alt_irk_hex,
     ] {
         if !p.is_null() {
             drop(CString::from_raw(p));
@@ -744,5 +754,20 @@ mod tests {
         assert_eq!(spoken(LIMITS.code_request), "30 seconds");
         assert_eq!(spoken(LIMITS.code_entry), "5 minutes");
         assert_eq!(spoken(Duration::from_secs(60)), "1 minute");
+    }
+
+    /// The authTag a device's `_remotepairing._tcp` service publishes, as
+    /// idevice makes it: the vectors ios-tests' AuthTagTests check the
+    /// Swift SipHash against (DeviceTargets.authTag).
+    #[test]
+    fn auth_tag_vectors_the_swift_side_checks() {
+        use base64::Engine as _;
+        let b64 = base64::engine::general_purpose::STANDARD;
+        let k: [u8; 16] = core::array::from_fn(|i| i as u8);
+        let tag = idevice::remote_pairing::compute_auth_tag(&k, "5A7B2C9D-1E3F-4A5B-8C7D-9E0F1A2B3C4D");
+        assert_eq!(b64.encode(tag), "FOfW5DSk");
+        let irk = b64.decode("Mgp6ZGPzXM2ku9br46vsiw==").unwrap();
+        assert!(PeerDevice::validate_auth_tag(&irk, "2BE6E510-0325-4365-923E-B14C6F57DB3A", "kXjlTr2l"));
+        assert!(!PeerDevice::validate_auth_tag(&k, "2BE6E510-0325-4365-923E-B14C6F57DB3A", "kXjlTr2l"));
     }
 }

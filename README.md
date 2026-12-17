@@ -466,8 +466,10 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   pairing, with a PIN), and select it: the Install tab, My apps, Sideloaded apps, Profiles and the
   Tools then work on it over Wi-Fi, without Loopback. Its pairing is kept per UDID
   (`Application Support/Devices/<UDID>/pairing.plist`, the list in `devices.json`); when its address
-  changes iLoader X finds it again on the Wi-Fi by the identifier it paired with
-  (`_remotepairing._tcp`, TXT `identifier`), or you type it (Settings › Wi-Fi › ⓘ on it). My apps
+  changes iLoader X finds it again on the Wi-Fi by its `_remotepairing._tcp` service's authTag
+  (SipHash-2-4 keyed with the altIRK it sent as it paired, over the service's identifier, which is
+  opaque: as idevice and pymobiledevice3 recognize a paired device), or you type it (Settings ›
+  Wi-Fi › ⓘ on it). My apps
   and its days left are kept per iPhone. JIT works on the selected iPhone too, judged by its own
   model and iOS. On a Wi-Fi that drops multicast, **Pair at an address** sends “Pair with
   iLoader X” straight to the other iPhone's address, and a typed or last known address is asked

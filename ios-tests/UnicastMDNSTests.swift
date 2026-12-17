@@ -57,14 +57,14 @@ struct UnicastMDNSTests {
         var answers = RemotePairingAnswers()
         answers.take(Self.fullAnswer(), from: "192.168.1.20")
         #expect(answers.missing.isEmpty)
-        #expect(answers.adverts == [DeviceTargets.Advert(identifier: "1F3A-AB", ip: "192.168.1.20", port: 49152)])
+        #expect(answers.adverts == [DeviceTargets.Advert(identifier: "1F3A-AB", authTag: "x", ip: "192.168.1.20", port: 49152)])
     }
 
     @Test func movedPortAndAddressFromTheARecord() {
         var answers = RemotePairingAnswers()
         // Answered from one address, but its A record names another.
         answers.take(Self.fullAnswer(port: 58004, ip: [10, 0, 0, 7]), from: "10.0.0.9")
-        #expect(answers.adverts == [DeviceTargets.Advert(identifier: "1F3A-AB", ip: "10.0.0.7", port: 58004)])
+        #expect(answers.adverts == [DeviceTargets.Advert(identifier: "1F3A-AB", authTag: "x", ip: "10.0.0.7", port: 58004)])
     }
 
     @Test func ptrAloneIsAskedAgainThenCompleted() {

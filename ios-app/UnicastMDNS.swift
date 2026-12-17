@@ -206,7 +206,8 @@ struct RemotePairingAnswers {
             let ip = hosts[instance.host] ?? instance.from
             guard DeviceTargets.validIPv4(ip), seen.insert(identifier.isEmpty ? ip : identifier).inserted
             else { continue }
-            out.append(DeviceTargets.Advert(identifier: identifier, ip: ip, port: instance.port))
+            out.append(DeviceTargets.Advert(identifier: identifier, authTag: instance.txt?["authtag"] ?? "",
+                                            ip: ip, port: instance.port))
         }
         return out
     }
@@ -373,8 +374,12 @@ extension MDNS {
 /// typed): its mDNSResponder takes it while Settings' Developer Mode page is
 /// open, so “Pair with iLoader X” shows there even on a Wi-Fi that drops
 /// multicast, where the Bonjour advertisement never arrives. As siboot X's
-/// `uni-target` way: every second for 30 s, then every 3 s; a goodbye
-/// (TTL 0) twice when it stops.
+/// `uni-target` way: every second for as long as it pairs, since that
+/// mDNSResponder takes a response that didn't come by multicast only within
+/// 2 s of the first query of a question it has just opened (the Developer
+/// Mode page opening: mDNSResponder's ExpectingUnicastResponseForRecord,
+/// SET_QU_IN_FIRST_QUERY), and every 3 s could miss that; a goodbye (TTL 0)
+/// twice when it stops.
 final class UnicastAnnouncer: @unchecked Sendable {
     private let target: String
     private let packet: [UInt8]
@@ -382,10 +387,10 @@ final class UnicastAnnouncer: @unchecked Sendable {
     private let queue = DispatchQueue(label: "iloaderx.mdns.announce")
     private var timer: DispatchSourceTimer?
     private var fd: Int32 = -1
-    private var started = Date()
     private var sent = 0
     private var lastError: Int32 = 0
-    static let fastFor: TimeInterval = 30
+    /// How often it goes out: every second, throughout.
+    static let interval: TimeInterval = 1
     static let ttl: UInt32 = 120
 
     /// Nil when the address or this iPhone's isn't an IPv4 one.
@@ -411,10 +416,9 @@ final class UnicastAnnouncer: @unchecked Sendable {
             fd = socket(AF_INET, Int32(SOCK_DGRAM.rawValue), 0)
             #endif
             guard fd >= 0 else { return }
-            started = Date()
             let timer = DispatchSource.makeTimerSource(queue: queue)
             timer.setEventHandler { [weak self] in self?.tick() }
-            timer.schedule(deadline: .now(), repeating: 1.0)
+            timer.schedule(deadline: .now(), repeating: Self.interval)
             self.timer = timer
             timer.resume()
         }
@@ -440,11 +444,6 @@ final class UnicastAnnouncer: @unchecked Sendable {
 
     private func tick() {
         send(packet)
-        // From fast to every 3 s, once.
-        if Date().timeIntervalSince(started) >= Self.fastFor, let timer {
-            timer.schedule(deadline: .now() + 3.0, repeating: 3.0)
-            started = .distantFuture
-        }
     }
 
     private func send(_ bytes: [UInt8]) {

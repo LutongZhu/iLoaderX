@@ -603,9 +603,9 @@ private final class RemotePairingAdvertFinder: NSObject, NetServiceBrowserDelega
 extension NetworkStatus {
 
     /// Every `_remotepairing._tcp` service on this Wi-Fi with an IPv4 address,
-    /// each with the identifier its TXT record publishes: how Tools › Devices
-    /// finds a paired iPhone again at a new address, and lists the ones it
-    /// could pair. This iPhone's own is among them; `DeviceTargets.sort`
+    /// each with the identifier and authTag its TXT record publishes: how
+    /// Tools › Devices finds a paired iPhone again at a new address
+    /// (`DeviceTargets.isAdvert(_:of:)`), and lists the ones it could pair. This iPhone's own is among them; `DeviceTargets.sort`
     /// leaves it out.
     ///
     /// Blocks for `timeout`, collecting what resolves. The browse runs on the
@@ -661,10 +661,15 @@ private final class RemotePairingAdvertCollector: NSObject, NetServiceBrowserDel
 
     func netServiceDidResolveAddress(_ sender: NetService) {
         guard sender.port > 0, sender.port <= Int(UInt16.max) else { return }
-        var identifier = ""
+        var identifier = "", authTag = ""
         if let txt = sender.txtRecordData() {
-            let fields = NetService.dictionary(fromTXTRecord: txt)
-            identifier = fields["identifier"].flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            // Keys compared without case, as DNS-SD has them (the iPhone writes `authTag`).
+            var fields: [String: String] = [:]
+            for (key, value) in NetService.dictionary(fromTXTRecord: txt) where fields[key.lowercased()] == nil {
+                fields[key.lowercased()] = String(data: value, encoding: .utf8) ?? ""
+            }
+            identifier = fields["identifier"] ?? ""
+            authTag = fields["authtag"] ?? ""
         }
         for data in sender.addresses ?? [] {
             let host: String? = data.withUnsafeBytes { raw in
@@ -674,7 +679,8 @@ private final class RemotePairingAdvertCollector: NSObject, NetServiceBrowserDel
                 return NetworkStatus.numericHost(addr, length: socklen_t(raw.count))
             }
             guard let host, DeviceTargets.validIPv4(host) else { continue }
-            let advert = DeviceTargets.Advert(identifier: identifier, ip: host, port: UInt16(sender.port))
+            let advert = DeviceTargets.Advert(identifier: identifier, authTag: authTag, ip: host,
+                                              port: UInt16(sender.port))
             if !adverts.contains(advert) { adverts.append(advert) }
         }
     }

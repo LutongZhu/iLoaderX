@@ -1910,23 +1910,33 @@ this iPhone.
 
 - **Pairing**: `DevicesManager.pairPeer` waits for an RPPairing peer as Side by Side does, into
   `pairing-new.plist` under a fresh identifier, and keeps it only if the peer isn't this iPhone's own
-  address and its UDID / identifier is the one expected. `rust-core/src/pairing.rs` now returns the
-  peer's `account_id` as `device_identifier`. Lockdown records are never minted for another iPhone
+  address and its UDID / identifier / altIRK is the one expected. `rust-core/src/pairing.rs` now
+  returns the peer's `account_id` as `device_identifier` and its `alt_irk` as `device_alt_irk_hex`,
+  kept as `altIRK` in `devices.json`. Lockdown records are never minted for another iPhone
   (`allowLockdownMinting: false`); the Developer Mode lockdown fallback stays on this iPhone.
 - **Pairing at an address** (`UnicastAnnouncer`, siboot X's `uni-target` way): while it pairs, the
   `_remotepairing-pairable-host._tcp` announcement (PTR; SRV, TXT and A with cache-flush; TTL 120)
-  also goes straight to the other iPhone's address, port 5353, every second for 30 s and then every
-  3 s, with two goodbyes (TTL 0) at the end; its mDNSResponder takes it while Settings' Developer
-  Mode page is open. Used for Pair at an address and when an iPhone with a known address pairs
+  also goes straight to the other iPhone's address, port 5353, every second for as long as it pairs,
+  with two goodbyes (TTL 0) at the end. Its mDNSResponder takes a response that didn't come by
+  multicast only within 2 s of the first (QU) query of a question it has just opened, as Settings'
+  Developer Mode page opens (mDNSResponder's `ExpectingUnicastResponseForRecord`,
+  `SET_QU_IN_FIRST_QUERY`): every 3 s after the first 30, as before, could miss that window. Used for Pair at an address and when an iPhone with a known address pairs
   again.
 - **Finding it again** (`Engine.dial` / `connectOther`): the saved `ip:port` first (`probeConnect`);
   if it doesn't answer, or the tunnel fails for a reason re-pairing can't help, that address is
   asked directly (`UnicastMDNS`: a legacy unicast question, RFC 6762 § 6.7, from a port other than
   5353, then the instance's SRV and TXT of the address that answered), which finds a service that
   moved port and gets through a Wi-Fi that drops multicast; then a 4-second `_remotepairing._tcp`
-  browse (`NetworkStatus.remotePairingAdverts`, IPv4, TXT `identifier`). It's recognized by its
-  identifier, and the new address is noted (`how: .network`). A typed address (`setAddress`) is
-  asked the same way: its own service is kept with its port, another iPhone's is refused, and
+  browse (`NetworkStatus.remotePairingAdverts`, IPv4, TXT `identifier` and `authTag`). The TXT
+  `identifier` is opaque (neither the UDID nor the accountID pairing gave): the device is recognized
+  by `authTag`, SipHash-2-4 keyed with the altIRK it sent in pair-setup over that identifier, first
+  six bytes of the little-endian result reversed (`DeviceTargets.authTagMatches`, idevice's
+  `compute_auth_tag`, checked against the same vectors in `rust-core` and `ios-tests`). One paired
+  before the altIRK was kept is matched by an equal identifier or at its last address. Until this,
+  identifiers were compared, so Look on this Wi-Fi never recognized a paired iPhone. The new
+  address is noted (`how: .network`). A typed address (`setAddress`) is
+  asked the same way: its own service is kept with its port, another iPhone's is refused (only when
+  the authTags can tell: an iPhone with an altIRK and adverts that carry one), and
   with no answer 49152 is knocked at and the address kept (`how: .typed`). Look on this Wi-Fi asks
   every listed address directly while it browses. A changed address drops the saved port.
 - **JIT** on the selected iPhone: `JITTarget` connects each session (and LiveContainer's multitask
