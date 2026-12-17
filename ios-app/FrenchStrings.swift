@@ -1794,10 +1794,6 @@ let frenchStrings: [String: String] = [
         "Le jumelage de %@ et la liste des apps qu'iLoader X y a installées sont supprimés. Les apps y restent.",
     "%d can go": "%d peuvent partir",
     "%d days left": "%d jours restants",
-    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.":
-        "%d iPhone sur ce Wi-Fi ne sont pas jumelés avec iLoader X.",
-    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
-        "%d iPhone sur ce Wi-Fi. Jumelez-en un avec Jumeler un autre iPhone.",
     "%d profile(s)": "%d profil(s)",
     "1 day left": "1 jour restant",
     "A refresh is running. Wait for it to finish, then try again.":
@@ -1809,17 +1805,13 @@ let frenchStrings: [String: String] = [
     "Devices": "Appareils",
     "Enter its passcode if it asks, then type the code iLoader X shows here.":
         "Saisissez son code d'accès s'il le demande, puis tapez le code qu'iLoader X affiche ici.",
-    "Every iPhone in the list is on this Wi-Fi.": "Tous les iPhone de la liste sont sur ce Wi-Fi.",
     "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
         "Chaque profil de provisionnement de cet iPhone, avec les apps qu'il couvre. Avec un identifiant Apple gratuit, les profils d'apps supprimées depuis longtemps restent, un par renouvellement hebdomadaire, ainsi que les profils expirés. Ceux-là peuvent partir ; un profil wildcard reste tant qu'il est valide.",
     "Forget": "Oublier",
     "Forget this iPhone?": "Oublier cet iPhone ?",
-    "Found on this Wi-Fi at %@": "Trouvé sur ce Wi-Fi à %@",
     "Install in LiveContainer?": "Installer dans LiveContainer ?",
     "Installed by iLoader X": "Installées par iLoader X",
     "Its address": "Son adresse",
-    "Its pairing is gone: the next install pairs it again from its Settings.":
-        "Son jumelage n'existe plus : la prochaine installation le jumelle à nouveau depuis ses Réglages.",
     "Join Wi-Fi": "Rejoignez un Wi-Fi",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "Rejoignez d'abord un Wi-Fi : les autres iPhone sont recherchés sur le Wi-Fi de celui-ci.",
@@ -1830,24 +1822,17 @@ let frenchStrings: [String: String] = [
     "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
         "Gardez les deux iPhone sur le même Wi-Fi, et celui-ci ouvert sur iLoader X.",
     "Knocking at %@": "Appel de %@",
-    "Last reached": "Dernier contact",
     "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
         "LiveContainer sur cet iPhone va télécharger ce .ipa et l'installer en lui-même, sans le signer avec votre identifiant Apple. Ne continuez que si vous faites confiance à la provenance du lien.",
     "Load profiles": "Charger les profils",
     "Look on this Wi-Fi": "Chercher sur ce Wi-Fi",
     "Looking on this Wi-Fi": "Recherche sur ce Wi-Fi",
-    "No app installed by iLoader X": "Aucune app installée par iLoader X",
-    "No other iPhone here: iLoader X found none on this Wi-Fi.":
-        "Aucun autre iPhone ici : iLoader X n'en a trouvé aucun sur ce Wi-Fi.",
-    "No other iPhone yet": "Pas encore d'autre iPhone",
     "No profile to remove.": "Aucun profil à supprimer.",
     "No profiles": "Aucun profil",
     "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
         "Pas de « Jumeler avec iLoader X » après une minute ? Importez plutôt un fichier de jumelage, créé par LL Pair : Developer Mode, SideStore, StikDebug ou un ordinateur.",
     "None to remove": "Rien à supprimer",
     "Not known yet": "Pas encore connue",
-    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
-        "Pas sur ce Wi-Fi pour l'instant : %@. Un iPhone verrouillé ou en veille peut ne pas répondre.",
     "Not read yet": "Pas encore lu",
     "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
         "Rien ne répond à %@ pour l'instant. iLoader X la garde comme adresse de %@, et le cherche sur ce Wi-Fi quand il ne répond pas.",
@@ -1857,14 +1842,10 @@ let frenchStrings: [String: String] = [
     "On %@, open Settings › Privacy & Security › Developer Mode.":
         "Sur %@, ouvrez Réglages › Confidentialité et sécurité › Mode développeur.",
     "On this iPhone": "Sur cet iPhone",
-    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
-        "Un iLoader X, plusieurs iPhone. L'onglet Installer, Mes apps, Apps sideloadées, Profils et les Outils agissent sur celui qui est sélectionné. Un autre iPhone est joint via le Wi-Fi commun aux deux, sans Loopback : jumelez-le une fois depuis ses Réglages, et iLoader X le retrouve quand son adresse change.",
     "Open in LiveContainer": "Ouvrir dans LiveContainer",
     "Other devices": "Autres appareils",
     "Pair %@ in its Settings": "Jumelez %@ dans ses Réglages",
     "Pair another iPhone": "Jumeler un autre iPhone",
-    "Pair another iPhone on this Wi-Fi to install on it from here.":
-        "Jumelez un autre iPhone de ce Wi-Fi pour y installer depuis ici.",
     "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
         "Jumelé avec %@. Il est sélectionné : l'onglet Installer, Mes apps et les Outils agissent maintenant sur lui.",
     "Pairing didn't finish: %@": "Le jumelage n'a pas abouti : %@",
@@ -1879,8 +1860,6 @@ let frenchStrings: [String: String] = [
     "Removed 1 profile.": "1 profil supprimé.",
     "Removing profile %d of %d": "Suppression du profil %d sur %d",
     "Replaced": "Remplacé",
-    "Select": "Sélectionner",
-    "Selected": "Sélectionné",
     "Tap “Pair with %@” at the bottom.": "Touchez « Jumeler avec %@ » tout en bas.",
     "That iPhone isn't in Tools › Devices any more.": "Cet iPhone n'est plus dans Outils › Appareils.",
     "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
@@ -1902,7 +1881,6 @@ let frenchStrings: [String: String] = [
     "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
         "Là où iLoader X joint %@ sur ce Wi-Fi. Elle se trouve dans Réglages › Wi-Fi › ⓘ sur celui-ci. Quand elle change, iLoader X le retrouve seul, tant que les deux sont sur le même Wi-Fi.",
     "Wildcard": "Wildcard",
-    "found on the network": "trouvée sur le réseau",
     "from pairing": "du jumelage",
     "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
         "iLoader X ne sait pas où est %@. Saisissez son adresse dans Outils › Appareils (Réglages › Wi-Fi › ⓘ sur celui-ci), ou jumelez-le à nouveau.",
@@ -1933,4 +1911,34 @@ let frenchStrings: [String: String] = [
         "L'iPhone à %@ n'est pas %@ : le service de jumelage qui s'y trouve est celui d'un autre iPhone. Vérifiez l'adresse sur %@ : Réglages › Wi-Fi › ⓘ.",
     "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
         "L'adresse de l'autre iPhone sur ce Wi-Fi, dans Réglages › Wi-Fi › ⓘ sur celui-ci. iLoader X apparaît dans Réglages › Confidentialité et sécurité › Mode développeur de cet iPhone en envoyant directement à l'adresse, pour un Wi-Fi où il n'est pas trouvé tout seul.",
+
+    // MARK: - Tools › Devices as siboot X lays it out; an imported file for another iPhone
+
+    "%@ holds only a lockdown record, which works for this iPhone alone, through Loopback. For %@ import a remote pairing file (idevice_pair › Remote pairing), or pair it again in Tools › Devices.":
+        "%@ ne contient qu'un enregistrement lockdown, qui ne fonctionne que pour cet iPhone, via Loopback. Pour %@, importez un fichier de jumelage à distance (idevice_pair › Remote pairing), ou jumelez-le à nouveau dans Outils › Appareils.",
+    "Address…": "Adresse…",
+    "An iPhone not paired with iLoader X": "Un iPhone non jumelé à iLoader X",
+    "Kept": "Conservé",
+    "Last connected": "Dernière connexion",
+    "Missing: pair it again": "Manquant : jumelez-le à nouveau",
+    "No apps installed by iLoader X yet.": "Aucune app installée par iLoader X pour l'instant.",
+    "No other iPhone answered. A locked iPhone may not: unlock it and look again.":
+        "Aucun autre iPhone n'a répondu. Un iPhone verrouillé peut ne pas répondre : déverrouillez-le et cherchez à nouveau.",
+    "No other iPhone paired yet.": "Aucun autre iPhone jumelé pour l'instant.",
+    "Not paired yet: iLoader X pairs it the first time you install.":
+        "Pas encore jumelé : iLoader X le jumelle à votre première installation.",
+    "Not yet": "Pas encore",
+    "On this Wi-Fi": "Sur ce Wi-Fi",
+    "Other devices (%d)": "Autres appareils (%d)",
+    "Other iPhones": "Autres iPhone",
+    "Pair again": "Jumeler à nouveau",
+    "Reached": "Atteint",
+    "This iPhone doesn't take the pairing file you imported (%@): it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it.":
+        "Cet iPhone n'accepte pas le fichier de jumelage que vous avez importé (%@) : il est celui d'un autre iPhone, ou celui-ci a été effacé ou la confiance de ses ordinateurs réinitialisée depuis. Créez-en un nouveau sur un ordinateur et importez-le.",
+    "Through Loopback": "Via Loopback",
+    "Use": "Utiliser",
+    "Use this iPhone": "Utiliser cet iPhone",
+    "found on this Wi-Fi": "trouvé sur ce Wi-Fi",
+    "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
+        "iLoader X installe aussi sur un autre iPhone de ce Wi-Fi, une fois jumelé. Il le retrouve tout seul quand son adresse change ; une adresse saisie fonctionne là où le réseau le cache.",
 ]

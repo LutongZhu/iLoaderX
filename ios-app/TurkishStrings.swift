@@ -1719,9 +1719,6 @@ let turkishStrings: [String: String] = [
         "%@ eşlemesi ve iLoader X'in ona yüklediği uygulamaların listesi silinir. Uygulamalar onda kalır.",
     "%d can go": "%d tanesi silinebilir",
     "%d days left": "%d gün kaldı",
-    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.": "Bu Wi-Fi'daki %d iPhone iLoader X ile eşlenmemiş.",
-    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
-        "Bu Wi-Fi'da %d iPhone var. Birini Başka bir iPhone eşle ile eşleyin.",
     "%d profile(s)": "%d profil",
     "1 day left": "1 gün kaldı",
     "A refresh is running. Wait for it to finish, then try again.":
@@ -1733,17 +1730,13 @@ let turkishStrings: [String: String] = [
     "Devices": "Aygıtlar",
     "Enter its passcode if it asks, then type the code iLoader X shows here.":
         "İsterse parolasını girin, sonra iLoader X'in burada gösterdiği kodu yazın.",
-    "Every iPhone in the list is on this Wi-Fi.": "Listedeki her iPhone bu Wi-Fi'da.",
     "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
         "Bu iPhone'daki her hazırlık profili ve kapsadığı uygulamalar. Ücretsiz bir Apple Kimliği ile uzun süre önce silinmiş uygulamaların profilleri her haftalık yenileme için bir tane olmak üzere kalır, süresi dolmuş olanlar da kalır. Bunlar silinebilir; wildcard profil geçerli olduğu sürece kalır.",
     "Forget": "Unut",
     "Forget this iPhone?": "Bu iPhone unutulsun mu?",
-    "Found on this Wi-Fi at %@": "Bu Wi-Fi'da %@ adresinde bulundu",
     "Install in LiveContainer?": "LiveContainer'a yüklensin mi?",
     "Installed by iLoader X": "iLoader X'in yükledikleri",
     "Its address": "Adresi",
-    "Its pairing is gone: the next install pairs it again from its Settings.":
-        "Eşlemesi yok: sonraki yükleme onu Ayarlar'ından yeniden eşler.",
     "Join Wi-Fi": "Wi-Fi'a bağlanın",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "Önce Wi-Fi'a bağlanın: diğer iPhone'lar bu iPhone'un bağlı olduğu Wi-Fi'da aranır.",
@@ -1754,24 +1747,17 @@ let turkishStrings: [String: String] = [
     "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
         "İki iPhone'u aynı Wi-Fi'da, bunu da iLoader X açık şekilde tutun.",
     "Knocking at %@": "%@ yoklanıyor",
-    "Last reached": "Son ulaşılan",
     "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
         "Bu iPhone'daki LiveContainer bu .ipa'yı indirip Apple Kimliğinizle imzalamadan kendi içine yükleyecek. Yalnızca bağlantının kaynağına güveniyorsanız devam edin.",
     "Load profiles": "Profilleri yükle",
     "Look on this Wi-Fi": "Bu Wi-Fi'da ara",
     "Looking on this Wi-Fi": "Bu Wi-Fi'da aranıyor",
-    "No app installed by iLoader X": "iLoader X'in yüklediği uygulama yok",
-    "No other iPhone here: iLoader X found none on this Wi-Fi.":
-        "Burada başka iPhone yok: iLoader X bu Wi-Fi'da hiç bulamadı.",
-    "No other iPhone yet": "Henüz başka iPhone yok",
     "No profile to remove.": "Kaldırılacak profil yok.",
     "No profiles": "Profil yok",
     "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
         "Bir dakika sonra “iLoader X ile eşle” çıkmadı mı? Bunun yerine LL Pair: Developer Mode, SideStore, StikDebug veya bir bilgisayarla oluşturulmuş bir eşleme dosyası içe aktarın.",
     "None to remove": "Kaldırılacak yok",
     "Not known yet": "Henüz bilinmiyor",
-    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
-        "Şu an bu Wi-Fi'da değil: %@. Kilitli ya da uykudaki bir iPhone yanıt vermeyebilir.",
     "Not read yet": "Henüz okunmadı",
     "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
         "Şu an %@ adresinde yanıt veren yok. iLoader X bunu %@ adresi olarak saklar ve yanıt vermediğinde onu bu Wi-Fi'da arar.",
@@ -1781,14 +1767,10 @@ let turkishStrings: [String: String] = [
     "On %@, open Settings › Privacy & Security › Developer Mode.":
         "%@ üzerinde Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu'nu açın.",
     "On this iPhone": "Bu iPhone'da",
-    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
-        "Tek iLoader X, birden çok iPhone. Yükle sekmesi, Uygulamalarım, Yan yüklenen uygulamalar, Profiller ve Araçlar seçili olanda çalışır. Başka bir iPhone'a, ikisinin de bağlı olduğu Wi-Fi üzerinden Loopback olmadan ulaşılır: onu bir kez Ayarlar'ından eşleyin, adresi değişince iLoader X onu yeniden bulur.",
     "Open in LiveContainer": "LiveContainer'da aç",
     "Other devices": "Diğer aygıtlar",
     "Pair %@ in its Settings": "%@ aygıtını Ayarlar'ından eşleyin",
     "Pair another iPhone": "Başka bir iPhone eşle",
-    "Pair another iPhone on this Wi-Fi to install on it from here.":
-        "Buradan yükleme yapmak için bu Wi-Fi'daki başka bir iPhone'u eşleyin.",
     "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
         "%@ ile eşlendi. Seçili: Yükle sekmesi, Uygulamalarım ve Araçlar artık onda çalışır.",
     "Pairing didn't finish: %@": "Eşleme tamamlanmadı: %@",
@@ -1803,8 +1785,6 @@ let turkishStrings: [String: String] = [
     "Removed 1 profile.": "1 profil kaldırıldı.",
     "Removing profile %d of %d": "Profil kaldırılıyor: %d/%d",
     "Replaced": "Yenisiyle değişti",
-    "Select": "Seç",
-    "Selected": "Seçili",
     "Tap “Pair with %@” at the bottom.": "En alttaki “%@ ile eşle”ye dokunun.",
     "That iPhone isn't in Tools › Devices any more.": "O iPhone artık Araçlar › Aygıtlar'da değil.",
     "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
@@ -1826,7 +1806,6 @@ let turkishStrings: [String: String] = [
     "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
         "iLoader X'in bu Wi-Fi'da %@ aygıtına ulaştığı yer. Onda Ayarlar › Wi-Fi › ⓘ içinde bulunur. Değiştiğinde, ikisi aynı Wi-Fi'da olduğu sürece iLoader X onu kendiliğinden yeniden bulur.",
     "Wildcard": "Wildcard",
-    "found on the network": "ağda bulundu",
     "from pairing": "eşlemeden",
     "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
         "iLoader X %@ aygıtının nerede olduğunu bilmiyor. Adresini Araçlar › Aygıtlar'a yazın (onda Ayarlar › Wi-Fi › ⓘ) ya da yeniden eşleyin.",
@@ -1857,4 +1836,34 @@ let turkishStrings: [String: String] = [
         "%@ adresindeki iPhone %@ değil: oradaki eşleme hizmeti başka bir iPhone'un. %@ üzerindeki adresi denetleyin: Ayarlar › Wi-Fi › ⓘ.",
     "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
         "Diğer iPhone'un bu Wi-Fi'daki adresi, onda Ayarlar › Wi-Fi › ⓘ içinde. iLoader X, kendiliğinden bulunmadığı bir Wi-Fi için doğrudan bu adrese göndererek o iPhone'un Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu bölümünde görünür.",
+
+    // MARK: - Tools › Devices as siboot X lays it out; an imported file for another iPhone
+
+    "%@ holds only a lockdown record, which works for this iPhone alone, through Loopback. For %@ import a remote pairing file (idevice_pair › Remote pairing), or pair it again in Tools › Devices.":
+        "%@ yalnızca bir lockdown kaydı içeriyor; bu, Loopback üzerinden yalnızca bu iPhone için çalışır. %@ için uzaktan eşleme dosyası içe aktarın (idevice_pair › Remote pairing) ya da Araçlar › Aygıtlar'da yeniden eşleyin.",
+    "Address…": "Adres…",
+    "An iPhone not paired with iLoader X": "iLoader X ile eşlenmemiş bir iPhone",
+    "Kept": "Saklandı",
+    "Last connected": "Son bağlantı",
+    "Missing: pair it again": "Eksik: yeniden eşleyin",
+    "No apps installed by iLoader X yet.": "iLoader X henüz uygulama yüklemedi.",
+    "No other iPhone answered. A locked iPhone may not: unlock it and look again.":
+        "Başka iPhone yanıt vermedi. Kilitli bir iPhone yanıt vermeyebilir: kilidini açıp yeniden arayın.",
+    "No other iPhone paired yet.": "Henüz başka iPhone eşlenmedi.",
+    "Not paired yet: iLoader X pairs it the first time you install.":
+        "Henüz eşlenmedi: iLoader X ilk yüklemenizde eşler.",
+    "Not yet": "Henüz değil",
+    "On this Wi-Fi": "Bu Wi-Fi'da",
+    "Other devices (%d)": "Diğer aygıtlar (%d)",
+    "Other iPhones": "Diğer iPhone'lar",
+    "Pair again": "Yeniden eşle",
+    "Reached": "Erişim",
+    "This iPhone doesn't take the pairing file you imported (%@): it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it.":
+        "Bu iPhone içe aktardığınız eşleme dosyasını (%@) kabul etmiyor: başka bir iPhone'un, ya da bu iPhone o zamandan beri silindi veya bilgisayarlarına olan güven sıfırlandı. Bir bilgisayarda yenisini oluşturup içe aktarın.",
+    "Through Loopback": "Loopback üzerinden",
+    "Use": "Kullan",
+    "Use this iPhone": "Bu iPhone'u kullan",
+    "found on this Wi-Fi": "bu Wi-Fi'da bulundu",
+    "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
+        "iLoader X, eşlendikten sonra bu Wi-Fi'daki başka bir iPhone'a da yükler. Adresi değişince onu kendiliğinden yeniden bulur; ağın gizlediği yerde elle yazılan adres çalışır.",
 ]

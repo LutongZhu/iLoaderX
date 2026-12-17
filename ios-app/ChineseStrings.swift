@@ -1733,8 +1733,6 @@ let chineseStrings: [String: String] = [
         "将删除 %@ 的配对以及 iLoader X 在其上安装的应用列表。应用仍保留在设备上。",
     "%d can go": "%d 个可删除",
     "%d days left": "剩余 %d 天",
-    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.": "此 Wi-Fi 上有 %d 台 iPhone 未与 iLoader X 配对。",
-    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.": "此 Wi-Fi 上有 %d 台 iPhone。用“配对另一台 iPhone”配对其中一台。",
     "%d profile(s)": "%d 个描述文件",
     "1 day left": "剩余 1 天",
     "A refresh is running. Wait for it to finish, then try again.": "正在续签。请等待完成后重试。",
@@ -1743,16 +1741,13 @@ let chineseStrings: [String: String] = [
     "Code": "代码",
     "Devices": "设备",
     "Enter its passcode if it asks, then type the code iLoader X shows here.": "如有要求，请输入它的密码，然后输入 iLoader X 在此显示的代码。",
-    "Every iPhone in the list is on this Wi-Fi.": "列表中的每台 iPhone 都在此 Wi-Fi 上。",
     "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
         "这台 iPhone 上的所有描述文件，以及它们覆盖的应用。使用免费 Apple ID 时，早已删除的应用的描述文件会留下来，每周续签一个，已过期的也会留下。这些可以删除；通配符（wildcard）描述文件在有效期内会保留。",
     "Forget": "忘记",
     "Forget this iPhone?": "忘记这台 iPhone？",
-    "Found on this Wi-Fi at %@": "在此 Wi-Fi 的 %@ 找到",
     "Install in LiveContainer?": "安装到 LiveContainer？",
     "Installed by iLoader X": "由 iLoader X 安装",
     "Its address": "它的地址",
-    "Its pairing is gone: the next install pairs it again from its Settings.": "它的配对已不存在：下次安装时会从它的设置中重新配对。",
     "Join Wi-Fi": "连接 Wi-Fi",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "请先连接 Wi-Fi：会在这台 iPhone 所连的 Wi-Fi 上查找其他 iPhone。",
@@ -1763,23 +1758,17 @@ let chineseStrings: [String: String] = [
     "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
         "让两台 iPhone 保持在同一 Wi-Fi 上，并在这台上保持 iLoader X 打开。",
     "Knocking at %@": "正在探测 %@",
-    "Last reached": "上次联系",
     "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
         "这台 iPhone 上的 LiveContainer 将下载此 .ipa 并安装到自身内部，不会用你的 Apple ID 签名。仅在你信任链接来源时继续。",
     "Load profiles": "载入描述文件",
     "Look on this Wi-Fi": "在此 Wi-Fi 上查找",
     "Looking on this Wi-Fi": "正在此 Wi-Fi 上查找",
-    "No app installed by iLoader X": "没有由 iLoader X 安装的应用",
-    "No other iPhone here: iLoader X found none on this Wi-Fi.": "这里没有其他 iPhone：iLoader X 在此 Wi-Fi 上未找到任何设备。",
-    "No other iPhone yet": "还没有其他 iPhone",
     "No profile to remove.": "没有可移除的描述文件。",
     "No profiles": "没有描述文件",
     "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
         "一分钟后仍未出现“与 iLoader X 配对”？请改为导入配对文件，可由 LL Pair: Developer Mode、SideStore、StikDebug 或电脑生成。",
     "None to remove": "没有可移除的",
     "Not known yet": "尚不知道",
-    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
-        "目前不在此 Wi-Fi 上：%@。锁定或休眠的 iPhone 可能不会响应。",
     "Not read yet": "尚未读取",
     "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
         "%@ 目前没有响应。iLoader X 会把它保存为 %@ 的地址，并在无响应时在此 Wi-Fi 上查找。",
@@ -1788,13 +1777,10 @@ let chineseStrings: [String: String] = [
     "On %@": "在 %@ 上",
     "On %@, open Settings › Privacy & Security › Developer Mode.": "在 %@ 上，打开设置 › 隐私与安全性 › 开发者模式。",
     "On this iPhone": "在这台 iPhone 上",
-    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
-        "一个 iLoader X，多台 iPhone。“安装”标签页、我的应用、侧载应用、描述文件和工具都作用于所选的那台。另一台 iPhone 通过两者共同所连的 Wi-Fi 访问，无需 Loopback：从它的设置中配对一次，地址变化时 iLoader X 会重新找到它。",
     "Open in LiveContainer": "在 LiveContainer 中打开",
     "Other devices": "其他设备",
     "Pair %@ in its Settings": "在 %@ 的设置中配对",
     "Pair another iPhone": "配对另一台 iPhone",
-    "Pair another iPhone on this Wi-Fi to install on it from here.": "配对此 Wi-Fi 上的另一台 iPhone，即可从这里为它安装。",
     "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
         "已与 %@ 配对。它已被选中：“安装”标签页、我的应用和工具现在作用于它。",
     "Pairing didn't finish: %@": "配对未完成：%@",
@@ -1809,8 +1795,6 @@ let chineseStrings: [String: String] = [
     "Removed 1 profile.": "已移除 1 个描述文件。",
     "Removing profile %d of %d": "正在移除第 %d 个描述文件（共 %d 个）",
     "Replaced": "已被取代",
-    "Select": "选择",
-    "Selected": "已选择",
     "Tap “Pair with %@” at the bottom.": "轻点底部的“与 %@ 配对”。",
     "That iPhone isn't in Tools › Devices any more.": "那台 iPhone 已不在“工具 › 设备”中。",
     "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
@@ -1831,7 +1815,6 @@ let chineseStrings: [String: String] = [
     "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
         "iLoader X 在此 Wi-Fi 上访问 %@ 的位置。可在那台设备的设置 › Wi-Fi › ⓘ 中找到。只要两者在同一 Wi-Fi 上，地址变化时 iLoader X 会自动重新找到它。",
     "Wildcard": "通配符",
-    "found on the network": "在网络上找到",
     "from pairing": "来自配对",
     "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
         "iLoader X 不知道 %@ 在哪里。请在“工具 › 设备”中输入它的地址（在那台设备上：设置 › Wi-Fi › ⓘ），或重新配对。",
@@ -1861,4 +1844,33 @@ let chineseStrings: [String: String] = [
         "%@ 上的 iPhone 不是 %@：那里的配对服务属于另一台 iPhone。请在 %@ 上核对地址：设置 › Wi-Fi › ⓘ。",
     "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
         "另一台 iPhone 在此 Wi-Fi 上的地址，可在那台设备的设置 › Wi-Fi › ⓘ 中找到。在无法自动找到的 Wi-Fi 上，iLoader X 会直接发送到该地址，从而出现在那台 iPhone 的设置 › 隐私与安全性 › 开发者模式中。",
+
+    // MARK: - Tools › Devices as siboot X lays it out; an imported file for another iPhone
+
+    "%@ holds only a lockdown record, which works for this iPhone alone, through Loopback. For %@ import a remote pairing file (idevice_pair › Remote pairing), or pair it again in Tools › Devices.":
+        "%@ 只包含 lockdown 记录，它只能通过 Loopback 用于这台 iPhone。对于 %@，请导入远程配对文件（idevice_pair › Remote pairing），或在“工具 › 设备”中重新配对。",
+    "Address…": "地址…",
+    "An iPhone not paired with iLoader X": "未与 iLoader X 配对的 iPhone",
+    "Kept": "已保存",
+    "Last connected": "上次连接",
+    "Missing: pair it again": "缺失：请重新配对",
+    "No apps installed by iLoader X yet.": "iLoader X 尚未安装任何 App。",
+    "No other iPhone answered. A locked iPhone may not: unlock it and look again.":
+        "没有其他 iPhone 响应。锁定的 iPhone 可能不会响应：请解锁后再查找。",
+    "No other iPhone paired yet.": "尚未配对其他 iPhone。",
+    "Not paired yet: iLoader X pairs it the first time you install.": "尚未配对：iLoader X 会在你第一次安装时配对。",
+    "Not yet": "尚未",
+    "On this Wi-Fi": "在此 Wi-Fi 上",
+    "Other devices (%d)": "其他设备（%d）",
+    "Other iPhones": "其他 iPhone",
+    "Pair again": "重新配对",
+    "Reached": "连接方式",
+    "This iPhone doesn't take the pairing file you imported (%@): it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it.":
+        "这台 iPhone 不接受你导入的配对文件（%@）：它属于另一台 iPhone，或者这台 iPhone 此后已被抹掉或重置了对电脑的信任。请在电脑上重新制作一个并导入。",
+    "Through Loopback": "通过 Loopback",
+    "Use": "使用",
+    "Use this iPhone": "使用这台 iPhone",
+    "found on this Wi-Fi": "在此 Wi-Fi 上找到",
+    "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
+        "配对后，iLoader X 也能安装到此 Wi-Fi 上的另一台 iPhone。地址变化时它会自动重新找到；在网络隐藏它的地方，手动输入的地址也能用。",
 ]

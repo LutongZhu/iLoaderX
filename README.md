@@ -473,7 +473,20 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   iLoader X” straight to the other iPhone's address, and a typed or last known address is asked
   directly which pairing service it has (whose, and on which port), as siboot X does. Lockdown
   pairing is never made for another iPhone (`ios-app/DevicesView.swift`, `DeviceTargets.swift`,
-  `UnicastMDNS.swift`, `InstalledAppsLedger.swift`).
+  `UnicastMDNS.swift`, `InstalledAppsLedger.swift`). The page is laid out as siboot X's: **This
+  iPhone** and **Other devices** tabs; this iPhone's card (model, iOS, UDID, reached through
+  Loopback, Export pairing file) with the apps iLoader X installed on it; each other iPhone's card
+  with its address, pairing, last connection, its apps and days left, Use this iPhone / Export
+  pairing file / Pair again, Address… and Forget; **On this Wi-Fi** lists what Look on this Wi-Fi
+  found, known iPhones to use and unpaired ones to pair.
+- **Importing a pairing file** (branch `xtools`, siboot 2.4.0's rules, as siboot X's): imported
+  while another iPhone is selected, it becomes that iPhone's remote pairing (`public_key`,
+  `private_key`, `identifier`, `alt_irk`); a lockdown-only file is refused for it, since it works
+  for this iPhone alone, through Loopback. A file this iPhone refuses (the remote pairing's
+  verification, or lockdown's `InvalidHostID`) is dropped rather than kept failing: below iOS 27
+  Import pairing file shows again with what went wrong, from iOS 27 iLoader X pairs with itself in
+  its place (`Engine.adoptPairingFile(_:kind:name:for:)`, `pairingFileRefused`,
+  `dropImportedPairing`).
 - **Tools › Profiles** (branch `xtools`): every provisioning profile on the iPhone with the apps it
   covers; Remove the unneeded takes away the expired ones, those no app uses and those a newer one
   replaced, and each app keeps the profile it opens with (`ios-app/ProfilesView.swift`,

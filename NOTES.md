@@ -1938,6 +1938,25 @@ this iPhone.
   `tunnelUp`), the full-tunnel probe is skipped, and `ensureNetwork` waits for Wi-Fi.
 - **Per-device data**: `InstalledAppsLedger` keeps My apps per UDID (`installedApps.<UDID>` …);
   Sideloaded apps and Profiles are forgotten when the selection changes.
+- **Layout** (1.7.4), as siboot X's `devicesBody`: a segmented This iPhone / Other devices (n)
+  picker (Other devices first while another iPhone is selected). This iPhone: model, iOS, UDID,
+  Reached = Through Loopback, Export pairing file (the merged file first) or Use this iPhone, and
+  its apps. Other devices: the explainer with Pair another iPhone, Pair at an address and Look on
+  this Wi-Fi; On this Wi-Fi (`DevicesManager.unpairedHere`, nil until a look: known iPhones with
+  Use, unpaired adverts with Pair, which pairs at that address); one card per iPhone (Address with
+  how and when it was found, Pairing Kept / Missing, Last connected, apps with days left, Use /
+  Export / Pair again, Address…, Forget). Look on this Wi-Fi no longer answers in a popup: the
+  result is the On this Wi-Fi card.
+- **Importing a pairing file** (siboot 2.4.0's rules, as siboot X ports them):
+  `Engine.adoptPairingFile` sends a file imported while another iPhone is selected to
+  `adoptPairingFile(_:kind:name:for:)`, which keeps only the RemotePairing keys
+  (`remotePairingKeys`) in `Devices/<UDID>/pairing.plist` and refuses a lockdown-only file
+  (`lockdownOnlyForOther`). In `pairAndConnect`, an imported file the iPhone refuses
+  (`pairingFileRefused`: `TunnelFailurePairVerify`, or an FFI error with `InvalidHostID`, but not
+  a closed lockdown route) is dropped (`dropImportedPairing`: the file, the merged file, the
+  connection, the imported mark); below iOS 27 the import guide comes back with
+  `importedRefused`, from 27 the self-pair path takes over. Already as siboot X before: a
+  self-pair clears the imported mark, and another iPhone never falls back to this iPhone's file.
 - Tests: `ios-tests/DeviceTargetsTests.swift` (registry, selection, address rules, adverts
   sorting, days left), `UnicastMDNSTests.swift` (the question, answers with compression, a PTR
   alone asked again, broken packets, the announcement and its goodbye) and

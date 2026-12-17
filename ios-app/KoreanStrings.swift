@@ -1748,9 +1748,6 @@ let koreanStrings: [String: String] = [
         "%@의 페어링과 iLoader X가 그 기기에 설치한 앱 목록이 삭제됩니다. 앱은 그대로 남습니다.",
     "%d can go": "%d개 삭제 가능",
     "%d days left": "%d일 남음",
-    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.": "이 Wi-Fi에 iLoader X와 페어링되지 않은 iPhone이 %d대 있습니다.",
-    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
-        "이 Wi-Fi에 iPhone이 %d대 있습니다. 다른 iPhone 페어링으로 한 대를 페어링하세요.",
     "%d profile(s)": "프로파일 %d개",
     "1 day left": "1일 남음",
     "A refresh is running. Wait for it to finish, then try again.": "갱신 중입니다. 끝날 때까지 기다린 다음 다시 시도하세요.",
@@ -1760,17 +1757,13 @@ let koreanStrings: [String: String] = [
     "Devices": "기기",
     "Enter its passcode if it asks, then type the code iLoader X shows here.":
         "요청하면 그 기기의 암호를 입력한 다음, iLoader X가 여기에 표시하는 코드를 입력하세요.",
-    "Every iPhone in the list is on this Wi-Fi.": "목록의 모든 iPhone이 이 Wi-Fi에 있습니다.",
     "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
         "이 iPhone의 모든 프로비저닝 프로파일과 해당 앱입니다. 무료 Apple ID에서는 오래전에 삭제한 앱의 프로파일이 매주 갱신마다 하나씩 남고, 만료된 프로파일도 남습니다. 이런 것은 삭제할 수 있으며, 와일드카드 프로파일은 유효한 동안 남습니다.",
     "Forget": "삭제",
     "Forget this iPhone?": "이 iPhone을 삭제할까요?",
-    "Found on this Wi-Fi at %@": "이 Wi-Fi의 %@에서 찾음",
     "Install in LiveContainer?": "LiveContainer에 설치할까요?",
     "Installed by iLoader X": "iLoader X로 설치함",
     "Its address": "주소",
-    "Its pairing is gone: the next install pairs it again from its Settings.":
-        "페어링이 없습니다: 다음 설치 때 그 기기의 설정에서 다시 페어링합니다.",
     "Join Wi-Fi": "Wi-Fi에 연결",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "먼저 Wi-Fi에 연결하세요: 다른 iPhone은 이 iPhone이 연결된 Wi-Fi에서 찾습니다.",
@@ -1781,23 +1774,17 @@ let koreanStrings: [String: String] = [
     "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
         "두 iPhone을 같은 Wi-Fi에 두고, 이 iPhone에서는 iLoader X를 열어 두세요.",
     "Knocking at %@": "%@ 확인 중",
-    "Last reached": "마지막 연결",
     "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
         "이 iPhone의 LiveContainer가 이 .ipa를 다운로드하여 Apple ID로 서명하지 않고 자체 내부에 설치합니다. 링크 출처를 신뢰하는 경우에만 계속하세요.",
     "Load profiles": "프로파일 불러오기",
     "Look on this Wi-Fi": "이 Wi-Fi에서 찾기",
     "Looking on this Wi-Fi": "이 Wi-Fi에서 찾는 중",
-    "No app installed by iLoader X": "iLoader X로 설치한 앱 없음",
-    "No other iPhone here: iLoader X found none on this Wi-Fi.": "다른 iPhone이 없습니다: iLoader X가 이 Wi-Fi에서 찾지 못했습니다.",
-    "No other iPhone yet": "아직 다른 iPhone 없음",
     "No profile to remove.": "삭제할 프로파일이 없습니다.",
     "No profiles": "프로파일 없음",
     "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
         "1분이 지나도 “iLoader X와 페어링”이 보이지 않나요? 대신 LL Pair: Developer Mode, SideStore, StikDebug 또는 컴퓨터로 만든 페어링 파일을 가져오세요.",
     "None to remove": "삭제할 항목 없음",
     "Not known yet": "아직 모름",
-    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
-        "현재 이 Wi-Fi에 없음: %@. 잠겨 있거나 잠자기 상태인 iPhone은 응답하지 않을 수 있습니다.",
     "Not read yet": "아직 읽지 않음",
     "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
         "지금 %@에서 응답이 없습니다. iLoader X는 이를 %@의 주소로 저장하고, 응답이 없으면 이 Wi-Fi에서 찾습니다.",
@@ -1806,14 +1793,10 @@ let koreanStrings: [String: String] = [
     "On %@": "%@에서",
     "On %@, open Settings › Privacy & Security › Developer Mode.": "%@에서 설정 › 개인정보 보호 및 보안 › 개발자 모드를 여세요.",
     "On this iPhone": "이 iPhone에서",
-    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
-        "하나의 iLoader X로 여러 iPhone을. 설치 탭, 내 앱, 사이드로드한 앱, 프로파일, 도구는 선택한 기기에서 작동합니다. 다른 iPhone에는 Loopback 없이 두 기기가 연결된 Wi-Fi로 연결합니다: 그 기기의 설정에서 한 번 페어링하면, 주소가 바뀌어도 iLoader X가 다시 찾습니다.",
     "Open in LiveContainer": "LiveContainer에서 열기",
     "Other devices": "다른 기기",
     "Pair %@ in its Settings": "%@의 설정에서 페어링",
     "Pair another iPhone": "다른 iPhone 페어링",
-    "Pair another iPhone on this Wi-Fi to install on it from here.":
-        "이 Wi-Fi의 다른 iPhone을 페어링하면 여기에서 그 기기에 설치할 수 있습니다.",
     "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
         "%@과(와) 페어링했습니다. 선택되었습니다: 이제 설치 탭, 내 앱, 도구가 그 기기에서 작동합니다.",
     "Pairing didn't finish: %@": "페어링이 완료되지 않음: %@",
@@ -1828,8 +1811,6 @@ let koreanStrings: [String: String] = [
     "Removed 1 profile.": "프로파일 1개를 삭제했습니다.",
     "Removing profile %d of %d": "프로파일 삭제 중 (%d/%d)",
     "Replaced": "대체됨",
-    "Select": "선택",
-    "Selected": "선택됨",
     "Tap “Pair with %@” at the bottom.": "맨 아래의 “%@와(과) 페어링”을 탭하세요.",
     "That iPhone isn't in Tools › Devices any more.": "그 iPhone은 더 이상 도구 › 기기에 없습니다.",
     "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
@@ -1851,7 +1832,6 @@ let koreanStrings: [String: String] = [
     "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
         "이 Wi-Fi에서 iLoader X가 %@에 연결하는 주소입니다. 그 기기의 설정 › Wi-Fi › ⓘ에 있습니다. 바뀌어도 두 기기가 같은 Wi-Fi에 있으면 iLoader X가 자동으로 다시 찾습니다.",
     "Wildcard": "와일드카드",
-    "found on the network": "네트워크에서 찾음",
     "from pairing": "페어링에서",
     "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
         "iLoader X가 %@의 위치를 모릅니다. 도구 › 기기에서 주소를 입력하거나(그 기기에서 설정 › Wi-Fi › ⓘ) 다시 페어링하세요.",
@@ -1882,4 +1862,34 @@ let koreanStrings: [String: String] = [
         "%@의 iPhone은 %@이(가) 아닙니다: 그곳의 페어링 서비스는 다른 iPhone의 것입니다. %@에서 주소를 확인하세요: 설정 › Wi-Fi › ⓘ.",
     "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
         "이 Wi-Fi에서 다른 iPhone의 주소로, 그 기기의 설정 › Wi-Fi › ⓘ에 있습니다. 자동으로 찾지 못하는 Wi-Fi에서는 iLoader X가 이 주소로 직접 보내, 그 iPhone의 설정 › 개인정보 보호 및 보안 › 개발자 모드에 나타납니다.",
+
+    // MARK: - Tools › Devices as siboot X lays it out; an imported file for another iPhone
+
+    "%@ holds only a lockdown record, which works for this iPhone alone, through Loopback. For %@ import a remote pairing file (idevice_pair › Remote pairing), or pair it again in Tools › Devices.":
+        "%@에는 lockdown 레코드만 있어 Loopback을 통해 이 iPhone에서만 작동합니다. %@에는 원격 페어링 파일(idevice_pair › Remote pairing)을 가져오거나 도구 › 기기에서 다시 페어링하세요.",
+    "Address…": "주소…",
+    "An iPhone not paired with iLoader X": "iLoader X와 페어링되지 않은 iPhone",
+    "Kept": "보관됨",
+    "Last connected": "마지막 연결",
+    "Missing: pair it again": "없음: 다시 페어링하세요",
+    "No apps installed by iLoader X yet.": "아직 iLoader X로 설치한 앱이 없습니다.",
+    "No other iPhone answered. A locked iPhone may not: unlock it and look again.":
+        "다른 iPhone이 응답하지 않았습니다. 잠긴 iPhone은 응답하지 않을 수 있습니다: 잠금을 해제하고 다시 찾아보세요.",
+    "No other iPhone paired yet.": "아직 페어링된 다른 iPhone이 없습니다.",
+    "Not paired yet: iLoader X pairs it the first time you install.":
+        "아직 페어링되지 않음: 처음 설치할 때 iLoader X가 페어링합니다.",
+    "Not yet": "아직 없음",
+    "On this Wi-Fi": "이 Wi-Fi에서",
+    "Other devices (%d)": "다른 기기(%d)",
+    "Other iPhones": "다른 iPhone",
+    "Pair again": "다시 페어링",
+    "Reached": "연결 방식",
+    "This iPhone doesn't take the pairing file you imported (%@): it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it.":
+        "이 iPhone은 가져온 페어링 파일(%@)을 받지 않습니다: 다른 iPhone의 파일이거나, 이 iPhone이 그 뒤 지워졌거나 컴퓨터 신뢰가 재설정되었습니다. 컴퓨터에서 새로 만들어 가져오세요.",
+    "Through Loopback": "Loopback을 통해",
+    "Use": "사용",
+    "Use this iPhone": "이 iPhone 사용",
+    "found on this Wi-Fi": "이 Wi-Fi에서 찾음",
+    "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
+        "페어링하면 iLoader X는 이 Wi-Fi의 다른 iPhone에도 설치합니다. 주소가 바뀌면 스스로 다시 찾고, 네트워크가 숨기는 곳에서는 직접 입력한 주소가 작동합니다.",
 ]

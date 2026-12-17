@@ -27,8 +27,9 @@ final class DevicesManager: ObservableObject {
     @Published private(set) var pin: String?
     /// The last look on this Wi-Fi: where each listed iPhone was found…
     @Published private(set) var foundHere: [String: DeviceTargets.Advert] = [:]
-    /// …and how many iPhones there aren't paired with iLoader X.
-    @Published private(set) var unpairedHere: Int?
+    /// …and the iPhones there that aren't paired with iLoader X (siboot X's
+    /// On this Wi-Fi card); nil until a look.
+    @Published private(set) var unpairedHere: [DeviceTargets.Advert]?
     @Published var lastError: String?
     @Published var lastSuccess: String?
 
@@ -126,8 +127,10 @@ final class DevicesManager: ObservableObject {
 
     /// Pair another iPhone from its Settings, and select it. With `address`
     /// (typed: a Wi-Fi that drops multicast), “Pair with iLoader X” is also
-    /// announced straight to it, as siboot X pairs at an address.
-    func pairAnother(at typed: String? = nil) {
+    /// announced straight to it, as siboot X pairs at an address. `expecting`:
+    /// a listed iPhone whose pairing is gone (its Pair again), which has to be
+    /// the one that pairs.
+    func pairAnother(at typed: String? = nil, expecting: OtherDevice? = nil) {
         guard !isWorking, !isPairing else { return }
         if let reason = busyReason() {
             lastError = ErrorHelp.explained(reason)
@@ -154,7 +157,7 @@ final class DevicesManager: ObservableObject {
                     throw EngineError.message(L("Join Wi-Fi first: the other iPhone pairs over the Wi-Fi both are on."))
                 }
                 await ensureLocalNetwork()
-                let device = try await pairPeer(expecting: nil, at: address) { _ in }
+                let device = try await pairPeer(expecting: expecting, at: address) { _ in }
                 try targets.select(device.udid)
                 applySelection()
                 lastSuccess = L("Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.", device.title)
@@ -291,21 +294,11 @@ final class DevicesManager: ObservableObject {
                 }
             }
             foundHere = found
-            unpairedHere = sorted.unknown.count
+            unpairedHere = sorted.unknown
             reload()
             engine.refreshOtherDevice()
             engine.log("Devices: \(adverts.count) remote pairing service(s) here; \(found.count) of the listed iPhones, \(sorted.unknown.count) other(s).")
-            let missing = devices.filter { found[$0.udid] == nil }.map(\.title)
-            if devices.isEmpty {
-                lastSuccess = sorted.unknown.isEmpty
-                    ? L("No other iPhone here: iLoader X found none on this Wi-Fi.")
-                    : L("%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.", sorted.unknown.count)
-            } else if missing.isEmpty {
-                lastSuccess = L("Every iPhone in the list is on this Wi-Fi.")
-            } else {
-                lastSuccess = L("Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.",
-                                missing.joined(separator: ", "))
-            }
+            // What answered is listed on the page (On this Wi-Fi), as siboot X lists it.
         }
     }
 
@@ -402,9 +395,15 @@ final class DevicesManager: ObservableObject {
 
 // MARK: - View
 
-/// Tools › Devices: This iPhone and Other devices, each with the apps iLoader
-/// X installed on it and the days they have left; one of them selected.
+/// Tools › Devices, laid out as siboot X's: two tabs, **This iPhone** and
+/// **Other devices**. This iPhone: its card (name, In use, model, iOS, UDID,
+/// how it's reached) and the apps iLoader X installed on it. Other devices:
+/// what pairs another one and looks on this Wi-Fi, what the last look found,
+/// and a card for each iPhone paired, with its apps and the days they have
+/// left. The selected one is In use.
 struct DevicesView: View {
+    enum Tab: Hashable { case this, others }
+
     /// Observed so labels redraw when the language changes.
     @EnvironmentObject private var loc: Localizer
     @ObservedObject var manager: DevicesManager
@@ -412,6 +411,9 @@ struct DevicesView: View {
     @ObservedObject private var apps = SideloadedAppsManager.shared
     @Environment(Engine.self) private var engine
 
+    /// Nil until the page opens: Other devices while another iPhone is in
+    /// use, else This iPhone (as siboot X opens it).
+    @State private var tab: Tab?
     @State private var showSettings = false
     @State private var addressFor: OtherDevice?
     @State private var typedAddress = ""
@@ -419,17 +421,42 @@ struct DevicesView: View {
     @State private var pairingAtAddress = false
     @State private var pairAddress = ""
 
+    private var shownTab: Tab { tab ?? (manager.selectedUDID == nil ? .this : .others) }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
                 header.cascadeItem(0)
-                explainer.cascadeItem(1)
+                tabPicker.cascadeItem(1)
                 if manager.isPairing {
                     pairingCard.transition(.cardAppear)
                 }
-                thisIPhoneCard.cascadeItem(2)
-                othersSection
-                actions.cascadeItem(4 + manager.devices.count)
+                switch shownTab {
+                case .this:
+                    thisIPhoneCard.cascadeItem(2)
+                    thisIPhoneApps.cascadeItem(3)
+                case .others:
+                    otherIPhonesCard.cascadeItem(2)
+                    if let unpaired = manager.unpairedHere {
+                        onThisWiFiCard(unpaired: unpaired)
+                            .cascadeItem(3)
+                            .transition(.cardAppear)
+                    }
+                    if manager.devices.isEmpty {
+                        PanelCard {
+                            Text(L("No other iPhone paired yet."))
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .cascadeItem(4)
+                        .transition(.cardAppear)
+                    } else {
+                        ForEach(Array(manager.devices.enumerated()), id: \.element.id) { index, device in
+                            otherCard(device).cascadeItem(4 + index)
+                        }
+                    }
+                }
             }
             .padding(20)
             .pageColumn()
@@ -437,11 +464,15 @@ struct DevicesView: View {
             .animation(.smooth(duration: 0.3), value: manager.selectedUDID)
             .animation(.smooth(duration: 0.3), value: manager.isPairing)
             .animation(.smooth(duration: 0.3), value: manager.isWorking)
+            .animation(.smooth(duration: 0.3), value: shownTab)
         }
         .background(AppBackground())
         .toolbar { settingsToolbarItem(isPresented: $showSettings) }
         .sheet(isPresented: $showSettings) { SettingsView() }
-        .onAppear { manager.appeared() }
+        .onAppear {
+            manager.appeared()
+            if tab == nil { tab = manager.selectedUDID == nil ? .this : .others }
+        }
         .alert(L("Its address"),
                isPresented: Binding(get: { addressFor != nil }, set: { if !$0 { addressFor = nil } })) {
             TextField("192.168.1.20", text: $typedAddress)
@@ -482,7 +513,7 @@ struct DevicesView: View {
         }
     }
 
-    // MARK: Header
+    // MARK: Header and tabs
 
     private var header: some View {
         BrandHeader(icon: "iphone.gen3.radiowaves.left.and.right", image: "DevicesLogo", title: L("Devices")) {
@@ -492,14 +523,14 @@ struct DevicesView: View {
         }
     }
 
-    private var explainer: some View {
-        PanelCard {
-            Text(L("One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes."))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+    private var tabPicker: some View {
+        Picker(L("Devices"), selection: Binding(get: { shownTab }, set: { tab = $0 })) {
+            Text(L("This iPhone")).tag(Tab.this)
+            Text(manager.devices.isEmpty ? L("Other devices")
+                                         : L("Other devices (%d)", manager.devices.count)).tag(Tab.others)
         }
+        .pickerStyle(.segmented)
+        .labelsHidden()
     }
 
     // MARK: Pairing
@@ -543,101 +574,205 @@ struct DevicesView: View {
 
     // MARK: This iPhone
 
+    /// This iPhone's own pairing file, when there is one to connect with.
+    private var thisIPhonePaired: Bool {
+        PairingFileKind.of(path: PairingController.pairingFilePath()).isUsable
+    }
+
+    /// The file Export pairing file shares for this iPhone: the merged one
+    /// when it has been built (every app reads it), else the pairing file.
+    private var thisIPhoneExportURL: URL? {
+        guard thisIPhonePaired else { return nil }
+        if let merged = CompositePairingFile.existingPath() { return URL(fileURLWithPath: merged) }
+        return URL(fileURLWithPath: PairingController.pairingFilePath())
+    }
+
     private var thisIPhoneCard: some View {
-        let selected = manager.selectedUDID == nil
+        let inUse = manager.selectedUDID == nil
+        let saved = engine.deviceDetails
         return PanelCard {
             VStack(alignment: .leading, spacing: 12) {
-                deviceTitle(L("This iPhone"), symbol: "iphone", selected: selected)
-                DeviceDetailsRows(rows: thisIPhoneRows)
-                appsList(device: nil, selected: selected)
-                if !selected {
-                    selectButton { manager.select(nil) }
+                deviceTitle(saved?.name ?? L("This iPhone"), symbol: "iphone", inUse: inUse)
+                if thisIPhonePaired {
+                    DeviceDetailsRows(rows: thisIPhoneRows)
+                } else {
+                    note(L("Not paired yet: iLoader X pairs it the first time you install."))
+                }
+                if !inUse {
+                    useButton { manager.select(nil) }
+                } else if let url = thisIPhoneExportURL {
+                    exportButton(url)
                 }
             }
         }
     }
 
     /// What lockdown said of this iPhone at the last connection; until then,
-    /// what it says of itself (siboot X's fallback to the live values).
+    /// what it and its pairing file say (siboot X's fallback to the live values).
     private var thisIPhoneRows: [(String, String)] {
         let saved = engine.deviceDetails
         let dash = "—"
         let udid = saved?.udid ?? PairingFileKind.of(path: PairingController.pairingFilePath()).udid
         return [
-            (L("Name"), saved?.name ?? UIDevice.current.name),
             (L("Model"), saved?.model ?? DeviceDetails.localModel ?? dash),
             ("iOS", saved?.ios ?? UIDevice.current.systemVersion),
             ("UDID", udid ?? dash),
+            (L("Reached"), L("Through Loopback")),
         ]
+    }
+
+    private var thisIPhoneApps: some View {
+        PanelCard {
+            VStack(alignment: .leading, spacing: 12) {
+                sectionTitle(L("Installed by iLoader X"), systemImage: "square.grid.2x2")
+                appsList(device: nil, selected: manager.selectedUDID == nil)
+            }
+        }
     }
 
     // MARK: Other devices
 
-    @ViewBuilder
-    private var othersSection: some View {
-        VStack(spacing: 12) {
-            HStack {
-                Text(L("Other devices"))
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-                Spacer()
-            }
-            .cascadeItem(3)
-            if manager.devices.isEmpty {
-                PanelCard {
-                    VStack(spacing: 8) {
-                        Image(systemName: "iphone.gen3.radiowaves.left.and.right")
-                            .font(.largeTitle)
-                            .foregroundStyle(Theme.muted)
-                        Text(L("No other iPhone yet"))
-                            .font(.headline)
-                        Text(L("Pair another iPhone on this Wi-Fi to install on it from here."))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
+    private var otherIPhonesCard: some View {
+        let blocked = manager.isPairing || manager.isWorking || engine.isRunning
+        return PanelCard {
+            VStack(alignment: .leading, spacing: 14) {
+                sectionTitle(L("Other iPhones"), systemImage: "wifi")
+                note(L("iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it."))
+                Button {
+                    manager.pairAnother()
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.circle")
+                        Text(L("Pair another iPhone"))
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
                 }
-                .transition(.cardAppear)
-            } else {
-                ForEach(Array(manager.devices.enumerated()), id: \.element.id) { index, device in
-                    otherCard(device).cascadeItem(4 + index)
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(blocked)
+                Button {
+                    pairAddress = ""
+                    pairingAtAddress = true
+                } label: {
+                    Label(L("Pair at an address"), systemImage: "number")
+                        .font(.subheadline.weight(.medium))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+                .disabled(blocked)
+                Button {
+                    manager.lookAround()
+                } label: {
+                    HStack(spacing: 8) {
+                        if manager.isWorking {
+                            ProgressView().controlSize(.small)
+                            Text(manager.status ?? L("Looking on this Wi-Fi"))
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                            Text(L("Look on this Wi-Fi"))
+                        }
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+                .disabled(manager.isWorking || manager.isPairing)
+            }
+        }
+    }
+
+    /// What the last look found: the listed iPhones that answered (Use, or
+    /// In use) and the others (Pair), as siboot X's On this Wi-Fi.
+    private func onThisWiFiCard(unpaired: [DeviceTargets.Advert]) -> some View {
+        let known = manager.devices.compactMap { device in manager.foundHere[device.udid].map { (device, $0) } }
+        let blocked = manager.isPairing || manager.isWorking || engine.isRunning
+        return PanelCard {
+            VStack(alignment: .leading, spacing: 12) {
+                sectionTitle(L("On this Wi-Fi"), systemImage: "list.bullet")
+                if known.isEmpty && unpaired.isEmpty {
+                    note(L("No other iPhone answered. A locked iPhone may not: unlock it and look again."))
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(Array(known.enumerated()), id: \.offset) { index, pair in
+                            if index > 0 { Rectangle().fill(Theme.hairline).frame(height: 1) }
+                            foundRow(title: pair.0.title, advert: pair.1) {
+                                if pair.0.udid == manager.selectedUDID {
+                                    inUseBadge
+                                } else {
+                                    smallButton(L("Use")) { manager.select(pair.0.udid) }
+                                        .disabled(blocked || !DeviceTargets.shared.hasPairing(pair.0.udid))
+                                }
+                            }
+                        }
+                        ForEach(Array(unpaired.enumerated()), id: \.offset) { index, advert in
+                            if index > 0 || !known.isEmpty { Rectangle().fill(Theme.hairline).frame(height: 1) }
+                            foundRow(title: L("An iPhone not paired with iLoader X"), advert: advert) {
+                                smallButton(L("Pair")) { manager.pairAnother(at: advert.ip) }
+                                    .disabled(blocked)
+                            }
+                        }
+                    }
+                    .background(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous).fill(Theme.control))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
+                        .strokeBorder(Theme.hairline, lineWidth: 1))
                 }
             }
         }
     }
 
+    private func foundRow<Accessory: View>(title: String, advert: DeviceTargets.Advert,
+                                           @ViewBuilder accessory: () -> Accessory) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.medium))
+                    .lineLimit(1)
+                Text(verbatim: "\(advert.ip):\(advert.port)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            accessory()
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
     private func otherCard(_ device: OtherDevice) -> some View {
-        let selected = manager.selectedUDID == device.udid
+        let inUse = manager.selectedUDID == device.udid
         let paired = DeviceTargets.shared.hasPairing(device.udid)
+        let blocked = manager.isPairing || manager.isWorking || engine.isRunning
         return PanelCard {
             VStack(alignment: .leading, spacing: 12) {
-                deviceTitle(device.title, symbol: "iphone.gen3", selected: selected)
-                DeviceDetailsRows(rows: rows(for: device))
+                deviceTitle(device.title, symbol: "wifi", inUse: inUse)
+                DeviceDetailsRows(rows: rows(for: device, paired: paired))
+                Text(L("Installed by iLoader X"))
+                    .font(.subheadline.weight(.medium))
+                    .padding(.top, 2)
+                appsList(device: device.udid, selected: inUse)
+                if !inUse && paired {
+                    useButton { manager.select(device.udid) }
+                }
+                if inUse && paired {
+                    exportButton(DeviceTargets.shared.pairingURL(device.udid))
+                }
                 if !paired {
-                    Label(L("Its pairing is gone: the next install pairs it again from its Settings."),
-                          systemImage: "exclamationmark.triangle")
-                        .font(.caption)
-                        .foregroundStyle(Theme.warning)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let found = manager.foundHere[device.udid] {
-                    Label(L("Found on this Wi-Fi at %@", found.ip), systemImage: "wifi")
-                        .font(.caption)
-                        .foregroundStyle(Theme.positive)
-                }
-                appsList(device: device.udid, selected: selected)
-                HStack(spacing: 10) {
-                    if !selected {
-                        selectButton { manager.select(device.udid) }
-                            .disabled(!paired)
+                    Button {
+                        manager.pairAnother(at: DeviceTargets.validIPv4(device.ip) ? device.ip : nil, expecting: device)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "link")
+                            Text(L("Pair again"))
+                        }
                     }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(blocked)
+                }
+                HStack(spacing: 10) {
                     Button {
                         typedAddress = device.ip
                         addressFor = device
                     } label: {
-                        Label(L("Address"), systemImage: "number")
+                        Label(L("Address…"), systemImage: "number")
                             .font(.subheadline.weight(.medium))
                             .frame(maxWidth: .infinity)
                     }
@@ -651,57 +786,98 @@ struct DevicesView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(SecondaryButtonStyle(tint: Theme.negative), sound: .tap)
+                    .disabled(engine.isRunning || manager.isPairing)
                 }
             }
         }
     }
 
-    private func rows(for device: OtherDevice) -> [(String, String)] {
+    /// Model, iOS, UDID, the address (how it was learnt, and when), whether
+    /// its pairing is kept, and when it was last reached: siboot X's rows.
+    private func rows(for device: OtherDevice, paired: Bool) -> [(String, String)] {
         let dash = "—"
-        var rows: [(String, String)] = [
+        var address = L("Not known yet")
+        if !device.ip.isEmpty {
+            address = device.ip
+            if let how = device.how { address += " · " + Self.label(for: how) }
+            if let at = device.ipAt { address += " · " + Self.relative(at) }
+        }
+        let pairing = paired
+            ? L("Kept") + (device.pairedAt.map { " · " + Self.date($0) } ?? "")
+            : L("Missing: pair it again")
+        return [
             (L("Model"), device.model.isEmpty ? dash : device.model),
             ("iOS", device.ios.isEmpty ? dash : device.ios),
             ("UDID", device.udid),
+            (L("Address"), address),
+            (L("Pairing"), pairing),
+            (L("Last connected"), device.seen.map(Self.relative) ?? L("Not yet")),
         ]
-        var address = device.ip.isEmpty ? L("Not known yet") : device.ip
-        if let port = device.port { address += ":\(port)" }
-        if let how = device.how {
-            address += " · " + Self.label(for: how)
-        }
-        rows.append((L("Address"), address))
-        if let seen = device.seen {
-            rows.append((L("Last reached"), Self.relative(seen)))
-        }
-        return rows
     }
 
     // MARK: Pieces
 
-    private func deviceTitle(_ title: String, symbol: String, selected: Bool) -> some View {
+    private func deviceTitle(_ title: String, symbol: String, inUse: Bool) -> some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.title3)
-                .foregroundStyle(selected ? Theme.accent : Theme.muted)
+                .foregroundStyle(inUse ? Theme.accent : Theme.muted)
             Text(title)
                 .font(.headline)
                 .lineLimit(1)
             Spacer()
-            if selected {
-                Label(L("Selected"), systemImage: "checkmark.circle.fill")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(Theme.accent)
-            }
+            if inUse { inUseBadge }
         }
     }
 
-    private func selectButton(_ action: @escaping () -> Void) -> some View {
+    private var inUseBadge: some View {
+        Text(L("In use"))
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Theme.accent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(Theme.accent.opacity(0.14)))
+            .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.4), lineWidth: 1))
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Use this iPhone: what the Install tab, My apps and the Tools work on.
+    private func useButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(L("Select"), systemImage: "checkmark.circle")
+            HStack(spacing: 8) {
+                Image(systemName: "iphone")
+                Text(L("Use this iPhone"))
+            }
+        }
+        .buttonStyle(PrimaryButtonStyle())
+        .disabled(engine.isRunning || manager.isPairing)
+    }
+
+    private func exportButton(_ url: URL) -> some View {
+        ShareLink(item: url) {
+            Label(L("Export pairing file"), systemImage: "square.and.arrow.up")
                 .font(.subheadline.weight(.medium))
                 .frame(maxWidth: .infinity)
         }
+        .buttonStyle(SecondaryButtonStyle())
+        .controlSize(.regular)
+    }
+
+    private func smallButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 6)
+        }
         .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-        .disabled(engine.isRunning || manager.isPairing)
+        .fixedSize()
     }
 
     /// The apps iLoader X installed on that iPhone, with the days their
@@ -709,18 +885,22 @@ struct DevicesView: View {
     @ViewBuilder
     private func appsList(device: String?, selected: Bool) -> some View {
         let entries = InstalledAppsLedger.entries(device: device)
-        VStack(alignment: .leading, spacing: 6) {
-            Text(entries.isEmpty ? L("No app installed by iLoader X") : L("Installed by iLoader X"))
-                .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 8) {
+            if entries.isEmpty {
+                note(L("No apps installed by iLoader X yet."))
+            }
             ForEach(entries, id: \.bundleID) { entry in
                 HStack(spacing: 8) {
-                    Image(systemName: "app")
-                        .foregroundStyle(Theme.muted)
-                    Text(entry.name)
-                        .font(.caption)
-                        .lineLimit(1)
-                    Spacer()
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(entry.name.isEmpty ? entry.bundleID : entry.name)
+                            .font(.subheadline.weight(.medium))
+                            .lineLimit(1)
+                        Text(entry.bundleID)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
                     let left = Self.daysLeft(entry)
                     Text(left.text)
                         .font(.caption.weight(.medium))
@@ -739,57 +919,6 @@ struct DevicesView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var actions: some View {
-        VStack(spacing: 12) {
-            Button {
-                manager.pairAnother()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "plus.circle")
-                    Text(L("Pair another iPhone"))
-                }
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(manager.isPairing || manager.isWorking || engine.isRunning)
-            Button {
-                pairAddress = ""
-                pairingAtAddress = true
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "number")
-                    Text(L("Pair at an address"))
-                }
-                .font(.subheadline.weight(.medium))
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-            .disabled(manager.isPairing || manager.isWorking || engine.isRunning)
-            Button {
-                manager.lookAround()
-            } label: {
-                HStack(spacing: 8) {
-                    if manager.isWorking {
-                        ProgressView().controlSize(.small)
-                        Text(manager.status ?? L("Looking on this Wi-Fi"))
-                    } else {
-                        Image(systemName: "dot.radiowaves.left.and.right")
-                        Text(L("Look on this Wi-Fi"))
-                    }
-                }
-                .font(.subheadline.weight(.medium))
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(SecondaryButtonStyle(), sound: .tap)
-            .disabled(manager.isWorking || manager.isPairing)
-            if let unpaired = manager.unpairedHere, unpaired > 0 {
-                Text(L("%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.", unpaired))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
     private func sectionTitle(_ title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
             .font(.headline)
@@ -800,7 +929,7 @@ struct DevicesView: View {
     static func label(for how: OtherDevice.How) -> String {
         switch how {
         case .pairing: return L("from pairing")
-        case .network: return L("found on the network")
+        case .network: return L("found on this Wi-Fi")
         case .typed:   return L("typed")
         }
     }
@@ -810,6 +939,14 @@ struct DevicesView: View {
         formatter.locale = Localizer.locale
         formatter.unitsStyle = .full
         return formatter.localizedString(for: date, relativeTo: Date())
+    }
+
+    static func date(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Localizer.locale
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
     }
 
     /// An app's days left, as its profile said at the last read.

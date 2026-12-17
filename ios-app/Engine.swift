@@ -1153,6 +1153,18 @@ final class Engine {
         do {
             try await connect()
         } catch {
+            // An imported file this iPhone says it doesn't know (made for
+            // another iPhone, or before this one was erased or its computers'
+            // trust reset): dropped, as siboot X drops it. Below iOS 27 a new
+            // one is asked for; from 27 on, pairing with itself below replaces it.
+            if reused, let name = importedPairingName, Self.pairingFileRefused(error) {
+                log("This iPhone doesn't take the pairing file you imported (\(name)): it's dropped.")
+                dropImportedPairing()
+                if !canSelfPair {
+                    setGuide(Guides.importPairing)
+                    throw EngineError.message(ErrorHelp.explained(Self.importedRefused(name)))
+                }
+            }
             // From iOS 26.4 on, lockdownd hangs up on a lockdown-only file
             // through the loopback. Below iOS 27 the way on is a remote pairing
             // file made on a computer, which the guide walks through.
@@ -3502,6 +3514,10 @@ final class Engine {
                 return
             }
             try adoptPairingFile(data, kind: kind, name: url.lastPathComponent)
+        } catch let EngineError.message(message) {
+            // Said as it is: a lockdown-only file for another iPhone (Tools › Devices).
+            lastError = message
+            log("⛔️ Pairing import: \(message)")
         } catch {
             lastError = L("Couldn't import %@: %@", url.lastPathComponent, error.localizedDescription)
             log("⛔️ Pairing import: \(lastError ?? "")")
@@ -3528,6 +3544,11 @@ final class Engine {
     /// and shows it under `name` as the imported file.
     @MainActor
     private func adoptPairingFile(_ data: Data, kind: PairingFileKind, name: String) throws {
+        // Another iPhone selected in Tools › Devices: the file is its own
+        // pairing, never this iPhone's (siboot X's rule).
+        if let other = otherDevice {
+            return try adoptPairingFile(data, kind: kind, name: name, for: other)
+        }
         try data.write(to: PrivateStore.pairingFile, options: .atomic)
         // Drop the cached merged file; it was built from the old record.
         CompositePairingFile.invalidateMerged()
@@ -3552,6 +3573,44 @@ final class Engine {
                 ? "⚠️ That file holds only a lockdown record, and from iOS 26.4 on lockdownd hangs up on those through the loopback. Install pairs this iPhone with itself instead."
                 : "⚠️ That file holds only a lockdown record, and from iOS 26.4 on lockdownd hangs up on those through the loopback, so it won't connect. Make a remote pairing file instead: idevice_pair › Remote pairing › Create › Save to file…, or iLoader's exported file.")
         }
+    }
+
+    /// The RemotePairing keys of a pairing file: what another iPhone's
+    /// pairing keeps (siboot X's `REMOTE_KEYS`).
+    static let remotePairingKeys = ["public_key", "private_key", "identifier", "alt_irk"]
+
+    /// What's said when a file holding only a lockdown record is imported for
+    /// another iPhone: lockdownd answers through this iPhone's loopback alone.
+    static func lockdownOnlyForOther(_ name: String, other: String) -> String {
+        L("%@ holds only a lockdown record, which works for this iPhone alone, through Loopback. For %@ import a remote pairing file (idevice_pair › Remote pairing), or pair it again in Tools › Devices.",
+          name, other)
+    }
+
+    /// Another iPhone's pairing from an imported file, as siboot X keeps it:
+    /// it's reached over Wi-Fi by RemotePairing alone, so the file needs that
+    /// record, kept (its keys only) as the iPhone's `pairing.plist`; a file
+    /// with only a lockdown record is refused for it. This iPhone's own
+    /// pairing, and its imported file, stay as they are.
+    @MainActor
+    private func adoptPairingFile(_ data: Data, kind: PairingFileKind, name: String, for other: OtherDevice) throws {
+        guard kind.hasRemotePairing else {
+            throw EngineError.message(Self.lockdownOnlyForOther(name, other: other.title))
+        }
+        guard let dict = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any]
+        else { throw EngineError.message(L("%@ isn't a pairing file. Pick the file your computer made — a .mobiledevicepairing or .plist holding this iPhone's pair record.", name)) }
+        let remote = dict.filter { Self.remotePairingKeys.contains($0.key) }
+        let xml = try PropertyListSerialization.data(fromPropertyList: remote, format: .xml, options: 0)
+        let targets = DeviceTargets.shared
+        try FileManager.default.createDirectory(at: targets.folder(other.udid), withIntermediateDirectories: true)
+        try xml.write(to: targets.pairingURL(other.udid), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try? targets.remember(other.udid) { $0.pairedAt = Date() }
+        connection.disconnect()
+        deviceSummary = nil
+        pairingStatus = L("paired")
+        setGuide(nil)
+        log("Imported \(name) for \(other.title) (\(data.count) bytes): its RemotePairing record kept as its pairing\(kind.hasLockdown ? "; the lockdown record left out, as it works for this iPhone alone" : "").")
+        DevicesManager.shared.reload()
+        refreshOtherDevice()
     }
 
     // MARK: - Links
@@ -3617,6 +3676,9 @@ final class Engine {
         case .pairingFile(let file):
             do {
                 try adoptPairingFile(file.data, kind: file.kind, name: file.displayName)
+            } catch let EngineError.message(message) {
+                lastError = message
+                log("⛔️ Pairing import: \(message)")
             } catch {
                 lastError = L("Couldn't import %@: %@", file.displayName, error.localizedDescription)
                 log("⛔️ Pairing import: \(lastError ?? "")")
@@ -3820,6 +3882,36 @@ final class Engine {
                 failed()
             }
         }
+    }
+
+    /// Whether `error` is this iPhone saying it doesn't know the pairing
+    /// file: RemotePairing's verify refused, or lockdownd's `InvalidHostID`
+    /// (siboot X's NotPaired). Not a route or network failure.
+    static func pairingFileRefused(_ error: Error) -> Bool {
+        if let tunnel = error as? DeviceConnection.TunnelError {
+            if tunnel.kind == TunnelFailurePairVerify { return true }
+            if tunnel.lockdownRouteClosed { return false }
+        }
+        let raw = (error as? DeviceConnection.FFIError) ?? (error as? DeviceConnection.TunnelError)?.underlying
+        return raw?.message.lowercased().contains("invalidhostid") == true
+    }
+
+    /// Why an imported file stopped working, with what to do.
+    static func importedRefused(_ name: String) -> String {
+        L("This iPhone doesn't take the pairing file you imported (%@): it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it.",
+          name)
+    }
+
+    /// The imported pairing file gone, with its name: the next install asks
+    /// for another (below iOS 27) or pairs this iPhone with itself.
+    @MainActor
+    func dropImportedPairing() {
+        try? FileManager.default.removeItem(at: PrivateStore.pairingFile)
+        CompositePairingFile.invalidateMerged()
+        connection.disconnect()
+        if pairingFilePath == PrivateStore.pairingFile.path { pairingFilePath = nil }
+        pairingStatus = L("not paired")
+        clearImportedPairingMark()
     }
 
     /// Forget that the pairing file was imported, once a fresh one has been

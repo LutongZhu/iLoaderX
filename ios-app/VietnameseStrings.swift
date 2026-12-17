@@ -1788,10 +1788,6 @@ let vietnameseStrings: [String: String] = [
         "Ghép nối của %@ và danh sách ứng dụng iLoader X đã cài trên máy sẽ bị xóa. Các ứng dụng vẫn ở trên máy.",
     "%d can go": "%d có thể xóa",
     "%d days left": "Còn %d ngày",
-    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.":
-        "%d iPhone trên Wi-Fi này chưa ghép nối với iLoader X.",
-    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
-        "%d iPhone trên Wi-Fi này. Ghép nối một máy bằng Ghép nối iPhone khác.",
     "%d profile(s)": "%d hồ sơ",
     "1 day left": "Còn 1 ngày",
     "A refresh is running. Wait for it to finish, then try again.": "Đang làm mới. Hãy đợi xong rồi thử lại.",
@@ -1801,17 +1797,13 @@ let vietnameseStrings: [String: String] = [
     "Devices": "Thiết bị",
     "Enter its passcode if it asks, then type the code iLoader X shows here.":
         "Nhập mật mã của máy đó nếu được hỏi, rồi nhập mã iLoader X hiển thị ở đây.",
-    "Every iPhone in the list is on this Wi-Fi.": "Mọi iPhone trong danh sách đều ở trên Wi-Fi này.",
     "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
         "Mọi hồ sơ cấp phép trên iPhone này, cùng các ứng dụng mà nó áp dụng. Với Apple ID miễn phí, hồ sơ của các ứng dụng đã xóa từ lâu vẫn còn, mỗi lần làm mới hằng tuần một hồ sơ, và hồ sơ đã hết hạn cũng còn. Những hồ sơ đó có thể xóa; hồ sơ wildcard được giữ khi còn hiệu lực.",
     "Forget": "Quên",
     "Forget this iPhone?": "Quên iPhone này?",
-    "Found on this Wi-Fi at %@": "Tìm thấy trên Wi-Fi này tại %@",
     "Install in LiveContainer?": "Cài vào LiveContainer?",
     "Installed by iLoader X": "Do iLoader X cài",
     "Its address": "Địa chỉ của nó",
-    "Its pairing is gone: the next install pairs it again from its Settings.":
-        "Ghép nối của nó không còn: lần cài tiếp theo sẽ ghép nối lại từ Cài đặt của nó.",
     "Join Wi-Fi": "Kết nối Wi-Fi",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "Hãy kết nối Wi-Fi trước: các iPhone khác được tìm trên Wi-Fi mà máy này đang dùng.",
@@ -1822,24 +1814,17 @@ let vietnameseStrings: [String: String] = [
     "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
         "Giữ cả hai iPhone trên cùng một Wi-Fi, và mở iLoader X trên máy này.",
     "Knocking at %@": "Đang gõ cửa %@",
-    "Last reached": "Lần kết nối cuối",
     "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
         "LiveContainer trên iPhone này sẽ tải .ipa này và cài nó vào bên trong chính nó, không ký bằng Apple ID của bạn. Chỉ tiếp tục nếu bạn tin nguồn của liên kết.",
     "Load profiles": "Tải hồ sơ",
     "Look on this Wi-Fi": "Tìm trên Wi-Fi này",
     "Looking on this Wi-Fi": "Đang tìm trên Wi-Fi này",
-    "No app installed by iLoader X": "Không có ứng dụng nào do iLoader X cài",
-    "No other iPhone here: iLoader X found none on this Wi-Fi.":
-        "Không có iPhone nào khác ở đây: iLoader X không tìm thấy máy nào trên Wi-Fi này.",
-    "No other iPhone yet": "Chưa có iPhone nào khác",
     "No profile to remove.": "Không có hồ sơ nào để xóa.",
     "No profiles": "Không có hồ sơ",
     "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
         "Sau một phút vẫn không thấy “Ghép nối với iLoader X”? Hãy nhập tệp ghép nối thay thế, tạo bằng LL Pair: Developer Mode, SideStore, StikDebug hoặc máy tính.",
     "None to remove": "Không có gì để xóa",
     "Not known yet": "Chưa biết",
-    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
-        "Hiện không ở trên Wi-Fi này: %@. iPhone đang khóa hoặc ngủ có thể không phản hồi.",
     "Not read yet": "Chưa đọc",
     "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
         "Hiện không có gì phản hồi tại %@. iLoader X lưu nó làm địa chỉ của %@, và tìm máy trên Wi-Fi này khi không phản hồi.",
@@ -1849,14 +1834,10 @@ let vietnameseStrings: [String: String] = [
     "On %@, open Settings › Privacy & Security › Developer Mode.":
         "Trên %@, mở Cài đặt › Quyền riêng tư & Bảo mật › Chế độ nhà phát triển.",
     "On this iPhone": "Trên iPhone này",
-    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
-        "Một iLoader X, nhiều iPhone. Tab Cài ứng dụng, Ứng dụng của tôi, Ứng dụng sideload, Hồ sơ và Công cụ hoạt động trên máy được chọn. iPhone khác được kết nối qua Wi-Fi mà cả hai đang dùng, không cần Loopback: ghép nối một lần từ Cài đặt của nó, và iLoader X sẽ tìm lại khi địa chỉ thay đổi.",
     "Open in LiveContainer": "Mở trong LiveContainer",
     "Other devices": "Thiết bị khác",
     "Pair %@ in its Settings": "Ghép nối %@ trong Cài đặt của nó",
     "Pair another iPhone": "Ghép nối iPhone khác",
-    "Pair another iPhone on this Wi-Fi to install on it from here.":
-        "Ghép nối một iPhone khác trên Wi-Fi này để cài lên nó từ đây.",
     "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
         "Đã ghép nối với %@. Máy đã được chọn: tab Cài ứng dụng, Ứng dụng của tôi và Công cụ giờ hoạt động trên nó.",
     "Pairing didn't finish: %@": "Ghép nối chưa xong: %@",
@@ -1871,8 +1852,6 @@ let vietnameseStrings: [String: String] = [
     "Removed 1 profile.": "Đã xóa 1 hồ sơ.",
     "Removing profile %d of %d": "Đang xóa hồ sơ %d/%d",
     "Replaced": "Đã bị thay thế",
-    "Select": "Chọn",
-    "Selected": "Đã chọn",
     "Tap “Pair with %@” at the bottom.": "Chạm vào “Ghép nối với %@” ở cuối.",
     "That iPhone isn't in Tools › Devices any more.": "iPhone đó không còn trong Công cụ › Thiết bị.",
     "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
@@ -1894,7 +1873,6 @@ let vietnameseStrings: [String: String] = [
     "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
         "Nơi iLoader X kết nối tới %@ trên Wi-Fi này. Có trong Cài đặt › Wi-Fi › ⓘ trên máy đó. Khi địa chỉ đổi, iLoader X tự tìm lại, miễn là cả hai cùng một Wi-Fi.",
     "Wildcard": "Wildcard",
-    "found on the network": "tìm thấy trên mạng",
     "from pairing": "từ ghép nối",
     "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
         "iLoader X không biết %@ ở đâu. Hãy nhập địa chỉ trong Công cụ › Thiết bị (trên máy đó: Cài đặt › Wi-Fi › ⓘ), hoặc ghép nối lại.",
@@ -1925,4 +1903,34 @@ let vietnameseStrings: [String: String] = [
         "iPhone tại %@ không phải %@: dịch vụ ghép nối ở đó là của một iPhone khác. Hãy kiểm tra địa chỉ trên %@: Cài đặt › Wi-Fi › ⓘ.",
     "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
         "Địa chỉ của iPhone kia trên Wi-Fi này, trong Cài đặt › Wi-Fi › ⓘ trên máy đó. Với Wi-Fi không tự tìm thấy được, iLoader X gửi thẳng tới địa chỉ này để hiện trong Cài đặt › Quyền riêng tư & Bảo mật › Chế độ nhà phát triển của iPhone đó.",
+
+    // MARK: - Tools › Devices as siboot X lays it out; an imported file for another iPhone
+
+    "%@ holds only a lockdown record, which works for this iPhone alone, through Loopback. For %@ import a remote pairing file (idevice_pair › Remote pairing), or pair it again in Tools › Devices.":
+        "%@ chỉ chứa bản ghi lockdown, chỉ dùng được cho iPhone này qua Loopback. Với %@, hãy nhập tệp ghép nối từ xa (idevice_pair › Remote pairing), hoặc ghép nối lại trong Công cụ › Thiết bị.",
+    "Address…": "Địa chỉ…",
+    "An iPhone not paired with iLoader X": "Một iPhone chưa ghép nối với iLoader X",
+    "Kept": "Đã lưu",
+    "Last connected": "Kết nối gần nhất",
+    "Missing: pair it again": "Thiếu: hãy ghép nối lại",
+    "No apps installed by iLoader X yet.": "iLoader X chưa cài app nào.",
+    "No other iPhone answered. A locked iPhone may not: unlock it and look again.":
+        "Không có iPhone nào khác trả lời. iPhone đang khóa có thể không trả lời: hãy mở khóa rồi tìm lại.",
+    "No other iPhone paired yet.": "Chưa ghép nối iPhone nào khác.",
+    "Not paired yet: iLoader X pairs it the first time you install.":
+        "Chưa ghép nối: iLoader X sẽ ghép nối khi bạn cài lần đầu.",
+    "Not yet": "Chưa",
+    "On this Wi-Fi": "Trên Wi-Fi này",
+    "Other devices (%d)": "Thiết bị khác (%d)",
+    "Other iPhones": "iPhone khác",
+    "Pair again": "Ghép nối lại",
+    "Reached": "Kết nối qua",
+    "This iPhone doesn't take the pairing file you imported (%@): it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it.":
+        "iPhone này không nhận tệp ghép nối bạn đã nhập (%@): tệp là của iPhone khác, hoặc iPhone này đã bị xóa hay đặt lại tin cậy máy tính từ đó. Hãy tạo tệp mới trên máy tính rồi nhập.",
+    "Through Loopback": "Qua Loopback",
+    "Use": "Dùng",
+    "Use this iPhone": "Dùng iPhone này",
+    "found on this Wi-Fi": "tìm thấy trên Wi-Fi này",
+    "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
+        "Sau khi ghép nối, iLoader X cũng cài được lên iPhone khác trên Wi-Fi này. Nó tự tìm lại khi địa chỉ thay đổi; địa chỉ nhập tay dùng được ở nơi mạng ẩn nó đi.",
 ]

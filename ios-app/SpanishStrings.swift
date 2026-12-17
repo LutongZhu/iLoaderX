@@ -1792,10 +1792,6 @@ let spanishStrings: [String: String] = [
         "Se borran el emparejamiento de %@ y la lista de apps que iLoader X instaló en él. Las apps siguen allí.",
     "%d can go": "%d se pueden eliminar",
     "%d days left": "Quedan %d días",
-    "%d iPhone(s) on this Wi-Fi aren't paired with iLoader X.":
-        "%d iPhone en esta Wi-Fi no están emparejados con iLoader X.",
-    "%d iPhone(s) on this Wi-Fi. Pair one with Pair another iPhone.":
-        "%d iPhone en esta Wi-Fi. Empareja uno con Emparejar otro iPhone.",
     "%d profile(s)": "%d perfiles",
     "1 day left": "Queda 1 día",
     "A refresh is running. Wait for it to finish, then try again.":
@@ -1807,17 +1803,13 @@ let spanishStrings: [String: String] = [
     "Devices": "Dispositivos",
     "Enter its passcode if it asks, then type the code iLoader X shows here.":
         "Introduce su código si lo pide y escribe el código que muestra iLoader X aquí.",
-    "Every iPhone in the list is on this Wi-Fi.": "Todos los iPhone de la lista están en esta Wi-Fi.",
     "Every provisioning profile on this iPhone, with the apps it covers. With a free Apple ID, the profiles of apps deleted long ago stay, one for each week's refresh, and expired ones stay too. Those can go; a wildcard profile stays while it's valid.":
         "Cada perfil de aprovisionamiento de este iPhone, con las apps que cubre. Con un Apple ID gratuito se quedan los perfiles de apps borradas hace tiempo, uno por cada actualización semanal, y también los caducados. Esos se pueden eliminar; un perfil wildcard se queda mientras sea válido.",
     "Forget": "Olvidar",
     "Forget this iPhone?": "¿Olvidar este iPhone?",
-    "Found on this Wi-Fi at %@": "Encontrado en esta Wi-Fi en %@",
     "Install in LiveContainer?": "¿Instalar en LiveContainer?",
     "Installed by iLoader X": "Instaladas por iLoader X",
     "Its address": "Su dirección",
-    "Its pairing is gone: the next install pairs it again from its Settings.":
-        "Su emparejamiento ya no está: la próxima instalación lo vuelve a emparejar desde sus Ajustes.",
     "Join Wi-Fi": "Conéctate a una Wi-Fi",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "Conéctate primero a una Wi-Fi: los otros iPhone se buscan en la Wi-Fi de este.",
@@ -1828,24 +1820,17 @@ let spanishStrings: [String: String] = [
     "Keep both iPhones on the same Wi-Fi, and this one open on iLoader X.":
         "Mantén los dos iPhone en la misma Wi-Fi, y este abierto en iLoader X.",
     "Knocking at %@": "Llamando a %@",
-    "Last reached": "Último contacto",
     "LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.":
         "LiveContainer en este iPhone descargará este .ipa y lo instalará dentro de sí mismo, sin firmarlo con tu Apple ID. Continúa solo si confías en el origen del enlace.",
     "Load profiles": "Cargar perfiles",
     "Look on this Wi-Fi": "Buscar en esta Wi-Fi",
     "Looking on this Wi-Fi": "Buscando en esta Wi-Fi",
-    "No app installed by iLoader X": "Ninguna app instalada por iLoader X",
-    "No other iPhone here: iLoader X found none on this Wi-Fi.":
-        "No hay otro iPhone aquí: iLoader X no encontró ninguno en esta Wi-Fi.",
-    "No other iPhone yet": "Aún no hay otro iPhone",
     "No profile to remove.": "Ningún perfil que eliminar.",
     "No profiles": "Sin perfiles",
     "No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer.":
         "¿No aparece “Emparejar con iLoader X” tras un minuto? Importa en su lugar un archivo de emparejamiento, hecho con LL Pair: Developer Mode, SideStore, StikDebug o un ordenador.",
     "None to remove": "Nada que eliminar",
     "Not known yet": "Aún no se conoce",
-    "Not on this Wi-Fi now: %@. An iPhone that's locked or asleep may not answer.":
-        "No están ahora en esta Wi-Fi: %@. Un iPhone bloqueado o en reposo puede no responder.",
     "Not read yet": "Aún sin leer",
     "Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.":
         "Nada responde en %@ ahora mismo. iLoader X la guarda como dirección de %@, y lo busca en esta Wi-Fi cuando no responde.",
@@ -1855,14 +1840,10 @@ let spanishStrings: [String: String] = [
     "On %@, open Settings › Privacy & Security › Developer Mode.":
         "En %@, abre Ajustes › Privacidad y seguridad › Modo desarrollador.",
     "On this iPhone": "En este iPhone",
-    "One iLoader X, several iPhones. The selected one is where the Install tab, My apps, Sideloaded apps, Profiles and the Tools work. Another iPhone is reached over the Wi-Fi both are on, without Loopback: pair it once from its Settings, and iLoader X finds it again when its address changes.":
-        "Un iLoader X, varios iPhone. El seleccionado es donde trabajan la pestaña Instalar, Mis apps, Apps sideloadeadas, Perfiles y las Herramientas. A otro iPhone se llega por la Wi-Fi en la que están los dos, sin Loopback: emparéjalo una vez desde sus Ajustes, e iLoader X lo vuelve a encontrar cuando cambia su dirección.",
     "Open in LiveContainer": "Abrir en LiveContainer",
     "Other devices": "Otros dispositivos",
     "Pair %@ in its Settings": "Empareja %@ en sus Ajustes",
     "Pair another iPhone": "Emparejar otro iPhone",
-    "Pair another iPhone on this Wi-Fi to install on it from here.":
-        "Empareja otro iPhone de esta Wi-Fi para instalar en él desde aquí.",
     "Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.":
         "Emparejado con %@. Está seleccionado: la pestaña Instalar, Mis apps y las Herramientas trabajan ahora en él.",
     "Pairing didn't finish: %@": "El emparejamiento no terminó: %@",
@@ -1877,8 +1858,6 @@ let spanishStrings: [String: String] = [
     "Removed 1 profile.": "Eliminado 1 perfil.",
     "Removing profile %d of %d": "Eliminando el perfil %d de %d",
     "Replaced": "Sustituido",
-    "Select": "Seleccionar",
-    "Selected": "Seleccionado",
     "Tap “Pair with %@” at the bottom.": "Toca “Emparejar con %@” abajo del todo.",
     "That iPhone isn't in Tools › Devices any more.": "Ese iPhone ya no está en Herramientas › Dispositivos.",
     "The expired ones, those no app uses and those a newer one replaced go. Every app keeps the profile it opens with.":
@@ -1900,7 +1879,6 @@ let spanishStrings: [String: String] = [
     "Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.":
         "Donde iLoader X llega a %@ en esta Wi-Fi. Está en Ajustes › Wi-Fi › ⓘ en él. Cuando cambia, iLoader X lo vuelve a encontrar solo, mientras los dos estén en la misma Wi-Fi.",
     "Wildcard": "Wildcard",
-    "found on the network": "encontrada en la red",
     "from pairing": "del emparejamiento",
     "iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.":
         "iLoader X no sabe dónde está %@. Escribe su dirección en Herramientas › Dispositivos (Ajustes › Wi-Fi › ⓘ en él), o vuelve a emparejarlo.",
@@ -1931,4 +1909,34 @@ let spanishStrings: [String: String] = [
         "El iPhone en %@ no es %@: el servicio de emparejamiento de ahí es de otro iPhone. Comprueba la dirección en %@: Ajustes › Wi-Fi › ⓘ.",
     "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
         "La dirección del otro iPhone en esta Wi-Fi, en Ajustes › Wi-Fi › ⓘ en él. iLoader X aparece en Ajustes › Privacidad y seguridad › Modo desarrollador de ese iPhone enviando directamente a la dirección, para una Wi-Fi en la que no se encuentra solo.",
+
+    // MARK: - Tools › Devices as siboot X lays it out; an imported file for another iPhone
+
+    "%@ holds only a lockdown record, which works for this iPhone alone, through Loopback. For %@ import a remote pairing file (idevice_pair › Remote pairing), or pair it again in Tools › Devices.":
+        "%@ solo contiene un registro lockdown, que funciona solo para este iPhone, a través de Loopback. Para %@ importa un archivo de emparejamiento remoto (idevice_pair › Remote pairing), o vuelve a emparejarlo en Herramientas › Dispositivos.",
+    "Address…": "Dirección…",
+    "An iPhone not paired with iLoader X": "Un iPhone no emparejado con iLoader X",
+    "Kept": "Guardado",
+    "Last connected": "Última conexión",
+    "Missing: pair it again": "Falta: vuelve a emparejarlo",
+    "No apps installed by iLoader X yet.": "Aún no hay apps instaladas por iLoader X.",
+    "No other iPhone answered. A locked iPhone may not: unlock it and look again.":
+        "Ningún otro iPhone respondió. Un iPhone bloqueado puede no hacerlo: desbloquéalo y vuelve a buscar.",
+    "No other iPhone paired yet.": "Aún no hay otro iPhone emparejado.",
+    "Not paired yet: iLoader X pairs it the first time you install.":
+        "Aún no emparejado: iLoader X lo empareja la primera vez que instales.",
+    "Not yet": "Aún no",
+    "On this Wi-Fi": "En esta Wi-Fi",
+    "Other devices (%d)": "Otros dispositivos (%d)",
+    "Other iPhones": "Otros iPhone",
+    "Pair again": "Volver a emparejar",
+    "Reached": "Alcanzado",
+    "This iPhone doesn't take the pairing file you imported (%@): it's for another iPhone, or this one was erased or its computers' trust reset since. Make a new one on a computer and import it.":
+        "Este iPhone no acepta el archivo de emparejamiento que importaste (%@): es de otro iPhone, o este se borró o se restableció la confianza en sus ordenadores desde entonces. Crea uno nuevo en un ordenador e impórtalo.",
+    "Through Loopback": "A través de Loopback",
+    "Use": "Usar",
+    "Use this iPhone": "Usar este iPhone",
+    "found on this Wi-Fi": "encontrado en esta Wi-Fi",
+    "iLoader X installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it.":
+        "iLoader X también instala en otro iPhone de esta Wi-Fi, una vez emparejado. Lo vuelve a encontrar solo cuando cambia su dirección; una dirección escrita a mano funciona donde la red lo oculta.",
 ]
