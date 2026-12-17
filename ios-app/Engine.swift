@@ -220,8 +220,54 @@ final class Engine {
     /// WireGuard's Loopback.conf and LocalDevVPN.
     static let defaultDeviceIP = "10.7.0.1"
     static let deviceIPKey = "deviceIP"
-    /// `deviceIP` normalized to a dialable host, e.g. `10.7.0.1/32` → `10.7.0.1`.
-    var deviceHost: String { NetworkStatus.host(deviceIP) }
+    /// Where the iPhone worked on is reached: `deviceIP` normalized to a
+    /// dialable host (`10.7.0.1/32` → `10.7.0.1`), or the address of the other
+    /// iPhone selected in Tools › Devices ("" until one is known).
+    var deviceHost: String { otherDevice?.ip ?? NetworkStatus.host(deviceIP) }
+
+    // MARK: The iPhone worked on (Tools › Devices)
+
+    /// The other iPhone selected in Tools › Devices, nil while it's this one.
+    /// The Install tab, My apps, Sideloaded apps, Profiles and the Tools work
+    /// on it: reached at its own address over Wi-Fi, without the loopback,
+    /// with its own pairing file. Read again by `reloadDeviceTarget`.
+    private(set) var otherDevice: OtherDevice? = DeviceTargets.shared.selected
+
+    /// True while another iPhone is the one worked on.
+    var worksOnOtherDevice: Bool { otherDevice != nil }
+
+    /// The pairing file of the iPhone worked on: this one's (generated or
+    /// imported), or the selected other iPhone's.
+    var activePairingPath: String {
+        if let other = otherDevice { return DeviceTargets.shared.pairingURL(other.udid).path }
+        return pairingFilePath ?? PairingController.pairingFilePath()
+    }
+
+    /// Takes the selection in Tools › Devices up: the link to the iPhone
+    /// worked on before is closed, and what was read of it goes.
+    @MainActor
+    func reloadDeviceTarget() {
+        let selected = DeviceTargets.shared.selected
+        let switched = selected?.udid != otherDevice?.udid
+        otherDevice = selected
+        guard switched else { return }
+        connection.disconnect()
+        deviceSummary = nil
+        deviceUDID = nil
+        deviceName = nil
+        pairingStatus = selected == nil ? L("not paired") : L("paired")
+        log(selected.map { "Tools › Devices: working on \($0.title) (\($0.udid)), over Wi-Fi at \($0.ip.isEmpty ? "an address not known yet" : $0.ip)." }
+            ?? "Tools › Devices: working on this iPhone.")
+        refreshNetworkStatus()
+    }
+
+    /// What's known of the selected other iPhone, read again after it changed
+    /// (a new address, what a connection told), keeping the link.
+    @MainActor
+    func refreshOtherDevice() {
+        guard let udid = otherDevice?.udid else { return }
+        otherDevice = DeviceTargets.shared.find(udid) ?? otherDevice
+    }
     // Which build to install (SideStore, LiveContainer + SideStore, Madeira, or
     // an imported IPA).
     var installSource: InstallSource = .sideStore
@@ -368,7 +414,7 @@ final class Engine {
 
     /// True when there's a pairing file on disk to connect with.
     var hasPairingFile: Bool {
-        fileExistsNonEmpty(pairingFilePath ?? PairingController.pairingFilePath())
+        fileExistsNonEmpty(activePairingPath)
     }
 
     /// This iPhone's iOS version, e.g. "18.5".
@@ -1012,7 +1058,7 @@ final class Engine {
 
     /// True when this run must pair from scratch.
     var needsFreshPairing: Bool {
-        !fileExistsNonEmpty(pairingFilePath ?? PairingController.pairingFilePath())
+        !fileExistsNonEmpty(activePairingPath)
     }
 
     @MainActor
@@ -1057,6 +1103,16 @@ final class Engine {
                 return
             }
             setStep(.network, .waiting)
+            // Another iPhone is reached over Wi-Fi, which is all it waits for.
+            if let other = otherDevice {
+                if announced != "wifi" {
+                    log("Waiting for Wi-Fi… \(other.title) is reached over the Wi-Fi both iPhones are on.")
+                    announced = "wifi"
+                }
+                setGuide(Guides.otherDeviceWiFi(other.title))
+                try await Task.sleep(nanoseconds: 1_500_000_000)
+                continue
+            }
             if announced != "vpn" {
                 log("Waiting for the loopback tunnel… turn on Loopback in WireGuard (or LocalDevVPN, whichever loopback VPN you use).")
                 announced = "vpn"
@@ -1072,6 +1128,9 @@ final class Engine {
     /// on mobile data alone, where the link may need Airplane Mode.
     @MainActor
     private func pairAndConnect(signsInEarly: Bool = true) async throws {
+        if let other = otherDevice {
+            return try await pairAndConnectOther(other, signsInEarly: signsInEarly)
+        }
         let path = PairingController.pairingFilePath()
         let reused = fileExistsNonEmpty(path)
         if reused {
@@ -1121,6 +1180,50 @@ final class Engine {
             try await pair()
             try await connect()
         }
+    }
+
+    /// `pairAndConnect` for another iPhone (Tools › Devices): its own pairing
+    /// file, or a new pairing from its Settings when it has none any more; and
+    /// one new pairing when the saved one no longer opens a link.
+    @MainActor
+    private func pairAndConnectOther(_ other: OtherDevice, signsInEarly: Bool) async throws {
+        let reused = DeviceTargets.shared.hasPairing(other.udid)
+        if reused {
+            log("Using the pairing saved for \(other.title).")
+            setStep(.pair, .done)
+        } else {
+            log("iLoader X has no pairing for \(other.title) any more: it pairs again from its Settings.")
+            try await pairOther(other)
+        }
+        await DevicesManager.shared.ensureLocalNetwork()
+        if signsInEarly { startBackgroundSignIn() }
+        do {
+            try await connect()
+        } catch {
+            // Only a link the pairing could be to blame for is paired again.
+            guard reused, let tunnel = error as? DeviceConnection.TunnelError, tunnel.repairingCouldHelp
+            else { throw error }
+            log("The pairing saved for \(other.title) didn't open a link (\(short(error))). Pairing it again…")
+            if let signingIn = backgroundSignIn { _ = await signingIn.result }
+            try Task.checkCancellation()
+            try await pairOther(other)
+            try await connect()
+        }
+    }
+
+    /// Pairs the selected other iPhone again from its Settings, for the Install
+    /// tab: the code is shown on the step, and in Tools › Devices.
+    @MainActor
+    private func pairOther(_ other: OtherDevice) async throws {
+        setStep(.pair, .waiting)
+        setGuide(Guides.pairingOther(other.title))
+        defer { pairingPIN = nil }
+        _ = try await DevicesManager.shared.pairPeer(expecting: other) { [weak self] pin in
+            self?.pairingPIN = pin
+        }
+        refreshOtherDevice()
+        setStep(.pair, .done)
+        setGuide(nil)
     }
 
     @MainActor
@@ -1174,7 +1277,7 @@ final class Engine {
         setStep(.connect, .active)
         setGuide(nil)
         let ip = deviceHost
-        let path = pairingFilePath ?? PairingController.pairingFilePath()
+        let path = activePairingPath
         let device = try await openDeviceLink { try self.performConnect(ip: ip, pairingPath: path) }
         deviceSummary = device.summary
         deviceUDID = device.udid
@@ -1192,12 +1295,91 @@ final class Engine {
         let details: DeviceDetails
     }
 
-    /// Keeps what lockdown said about this iPhone, for Tools › Pairing.
+    /// Keeps what lockdown said about this iPhone, for Tools › Pairing; of
+    /// another iPhone (Tools › Devices), in its entry in the list.
     @MainActor
     private func keepDeviceDetails(_ details: DeviceDetails) {
+        if let other = otherDevice {
+            if let udid = details.udid, udid != other.udid {
+                log("⚠️ The iPhone reached is \(udid), not \(other.udid).")
+                return
+            }
+            try? DeviceTargets.shared.remember(other.udid) { device in
+                if let name = details.name, !name.isEmpty { device.name = name }
+                if let model = details.model, !model.isEmpty { device.model = model }
+                if let ios = details.ios, !ios.isEmpty { device.ios = ios }
+                device.seen = Date()
+            }
+            refreshOtherDevice()
+            return
+        }
         guard details != deviceDetails else { return }
         deviceDetails = details
         details.save()
+    }
+
+    /// Opens the link to another iPhone (Tools › Devices) at its address,
+    /// without the loopback: its saved address and port first; when nothing
+    /// answers there, or none is known, its `_remotepairing._tcp` service is
+    /// looked for on this Wi-Fi and recognized by the identifier its pairing
+    /// gave, and the address it has now is kept. Never mints a lockdown record:
+    /// that would be this iPhone's. Runs on the device queue.
+    /// Opens the link to the iPhone worked on: this one through the loopback,
+    /// or the other one selected in Tools › Devices over Wi-Fi
+    /// (`connectOther`). Runs on the device queue.
+    func dial(ip: String, path: String) throws {
+        if let other = otherDevice {
+            try connectOther(other, pairingPath: path)
+        } else {
+            try connection.connect(deviceIP: ip, pairingFilePath: path)
+        }
+    }
+
+    private func connectOther(_ other: OtherDevice, pairingPath path: String) throws {
+        let targets = DeviceTargets.shared
+        // Why the saved address didn't do, when its service may have moved.
+        var missedThere: Error?
+        if DeviceTargets.validIPv4(other.ip) {
+            let port = other.port ?? DeviceConnection.rsdPort
+            let reach = NetworkStatus.probeConnect(host: other.ip, port: port, timeout: 3000)
+            log("\(other.title) at \(other.ip), port \(port): \(reach).")
+            if reach.answered {
+                log("Connecting to \(other.title) over Wi-Fi, \(other.ip):\(port) …")
+                do {
+                    try connection.connect(deviceIP: other.ip, pairingFilePath: path,
+                                           allowLockdownMinting: false, remotePort: other.port)
+                    try? targets.remember(other.udid) { $0.seen = Date() }
+                    return
+                } catch let error as DeviceConnection.TunnelError where !error.repairingCouldHelp && !other.identifier.isEmpty {
+                    // Not there (another device has the address now, or its
+                    // service moved): looked for below.
+                    log("No link at \(other.ip) (\(short(error))).")
+                    missedThere = error
+                }
+            }
+        }
+        guard !other.identifier.isEmpty else {
+            throw EngineError.message(other.ip.isEmpty
+                ? L("iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.", other.title)
+                : L("Nothing answers at %@. Is %@ on, unlocked and on this Wi-Fi? Type its address in Tools › Devices if it changed (Settings › Wi-Fi › ⓘ on it).", other.ip, other.title))
+        }
+        log("Looking for \(other.title) on this Wi-Fi by its identifier …")
+        let adverts = NetworkStatus.remotePairingAdverts()
+        guard let found = DeviceTargets.advert(for: other, in: adverts) else {
+            log("\(adverts.count) remote pairing service(s) on this Wi-Fi, none of them \(other.title)'s.")
+            throw EngineError.message(L("%@ isn't on this Wi-Fi: iLoader X looked for it and didn't find it. Unlock it, keep it on the same Wi-Fi as this iPhone, then try again. Or type its address in Tools › Devices.", other.title))
+        }
+        if let missedThere, found.ip == other.ip, found.port == (other.port ?? DeviceConnection.rsdPort) {
+            // Where it already was: looking found nothing new.
+            throw missedThere
+        }
+        log("Found \(other.title) at \(found.ip), port \(found.port).")
+        try? targets.noteIP(other.udid, ip: found.ip, how: .network, port: found.port)
+        Task { @MainActor in self.refreshOtherDevice() }
+        try connection.connect(deviceIP: found.ip, pairingFilePath: path,
+                               allowLockdownMinting: false,
+                               remotePort: found.port == DeviceConnection.rsdPort ? nil : found.port)
+        try? targets.remember(other.udid) { $0.seen = Date() }
     }
 
     private func performConnect(ip: String, pairingPath path: String) throws -> ConnectedDevice {
@@ -1206,8 +1388,12 @@ final class Engine {
         guard FileManager.default.fileExists(atPath: path), size > 0 else {
             throw EngineError.message(L("Pairing didn't finish — no pairing file yet."))
         }
-        log("Pairing file OK (\(size) bytes). Connecting over TCP/RSD \(ip):\(DeviceConnection.rsdPort) …")
-        try connection.connect(deviceIP: ip, pairingFilePath: path)
+        if let other = otherDevice {
+            try connectOther(other, pairingPath: path)
+        } else {
+            log("Pairing file OK (\(size) bytes). Connecting over TCP/RSD \(ip):\(DeviceConnection.rsdPort) …")
+            try connection.connect(deviceIP: ip, pairingFilePath: path)
+        }
         log("Tunnel + RSD handshake established.")
         log(try connection.rsdSummary())
         let info = try connection.deviceInfo()
@@ -2187,7 +2373,7 @@ final class Engine {
         // Bundled into AltStore for its Remote AltServer setup, which only
         // AltStore 2.3 reads there; 2.3.1 and later, like the other apps, get
         // the pairing file after the install instead.
-        let pairingPath = pairingFilePath ?? PairingController.pairingFilePath()
+        let pairingPath = activePairingPath
         let source = downloadedSource ?? installSource
         setStep(.sign, .active)
         do {
@@ -2340,12 +2526,13 @@ final class Engine {
         setStep(.install, .active)
         installProgress = 0
         let ip = deviceHost
-        let path = pairingFilePath ?? PairingController.pairingFilePath()
+        let path = activePairingPath
         // So My apps can tell it from apps other tools installed. iLoader X
         // installing itself is noted first: iOS ends this process as it
         // replaces the app, before anything after the install runs (#194).
         let installed = signedAppBundleID()
-        let replacesItself = installed != nil && installed == Bundle.main.bundleIdentifier
+        // Only on this iPhone: on another one (Tools › Devices) nothing here ends.
+        let replacesItself = otherDevice == nil && installed != nil && installed == Bundle.main.bundleIdentifier
         if replacesItself, let installed {
             InstalledAppsLedger.record(installed, flush: true)
         }
@@ -2354,7 +2541,7 @@ final class Engine {
             // `isConnected` doesn't detect it, so reconnect first. Mobile Data
             // Mode reuses the tunnel it kept while that still answers.
             log("Refreshing device link before install (tunnel was idle during sign-in/download/sign) …")
-            try await openDeviceLink { try self.connection.connect(deviceIP: ip, pairingFilePath: path) }
+            try await openDeviceLink { try self.dial(ip: ip, path: path) }
             try await onDeviceQueue {
                 guard self.connection.isConnected else { throw EngineError.message(L("Device link dropped — reconnect.")) }
                 self.log("Installing signed bundle via AFC + installation_proxy …")
@@ -2380,14 +2567,14 @@ final class Engine {
     private func startPrestage() {
         guard let ipa = downloadedIPAPath else { return }
         let ip = deviceHost
-        let rpPath = pairingFilePath ?? PairingController.pairingFilePath()
+        let rpPath = activePairingPath
         prestage = Task { @MainActor in
             guard !Task.isCancelled else { return nil }
             do {
                 return try await self.onDeviceQueue { () -> DeviceConnection.PrestagedBundle? in
                     let started = Date()
                     // The link may have sat idle since it opened, and iOS drops idle tunnels.
-                    try self.connection.connect(deviceIP: ip, pairingFilePath: rpPath)
+                    try self.dial(ip: ip, path: rpPath)
                     // What the Customize sheet leaves out needn't go over.
                     let ipaURL = URL(fileURLWithPath: ipa)
                     let leftOut = IPACustomizationStore.forInstall(of: ipaURL).applicable(to: ipaURL)?
@@ -2421,7 +2608,7 @@ final class Engine {
     /// over an app keeps its Documents, so that write needn't wait for the install.
     @MainActor
     private func startDevicePreparation() {
-        let rpPath = pairingFilePath ?? PairingController.pairingFilePath()
+        let rpPath = activePairingPath
         let udid = deviceUDID
         let ip = deviceHost
         let source = installSource
@@ -2458,7 +2645,7 @@ final class Engine {
     private func writePairingAheadOfInstall(bundleID: String, source: InstallSource,
                                             placement: String, ip: String, rpPath: String) throws -> String? {
         // The link sat idle while the sign-in finished, and iOS drops idle tunnels.
-        try connection.connect(deviceIP: ip, pairingFilePath: rpPath)
+        try dial(ip: ip, path: rpPath)
         guard try connection.isInstalled(bundleID: bundleID) else { return nil }
         let remoteRel = source.pairingRemoteRelativePath
         log("\(bundleID) is already installed — writing the pairing file into it ahead of the install …")
@@ -2473,7 +2660,7 @@ final class Engine {
     private func writePairing(accountConfig handOff: Task<String?, Never>? = nil,
                               prepared: PreparedPairing? = nil) async throws {
         setStep(.writePairing, .active)
-        let path = pairingFilePath ?? PairingController.pairingFilePath()
+        let path = activePairingPath
         // The installed build decides the host app and where the file lands.
         let source = installedBuild
         // Built on the sign queue, where all isideload calls run, before the
@@ -2873,8 +3060,7 @@ final class Engine {
     /// its cached probe answer, and a probe is started when that's stale.
     func refreshNetworkStatus() {
         let (vpn, wifi, _) = readNetwork()
-        publishNetwork(vpn: vpn, wifi: wifi,
-                       vpnText: vpn ? "tunnel up" : "no tunnel (start a loopback VPN)")
+        publishNetwork(vpn: vpn, wifi: wifi, vpnText: vpnText(vpn))
         // This poll runs only while the app does: in the background, the
         // WireGuard server stops once nothing needs it.
         WireGuardServer.shared.keepUp()
@@ -2889,8 +3075,13 @@ final class Engine {
         // back only through iLoader X's server.
         WireGuardServer.shared.start()
         let (vpn, wifi, _) = await readNetworkSettled()
-        publishNetwork(vpn: vpn, wifi: wifi,
-                       vpnText: vpn ? "tunnel up" : "no tunnel (start a loopback VPN)")
+        publishNetwork(vpn: vpn, wifi: wifi, vpnText: vpnText(vpn))
+    }
+
+    /// The tunnel's line: another iPhone's link is Wi-Fi.
+    private func vpnText(_ up: Bool) -> String {
+        if otherDevice != nil { return up ? "Wi-Fi (other iPhone)" : "no Wi-Fi (the other iPhone is reached over Wi-Fi)" }
+        return up ? "tunnel up" : "no tunnel (start a loopback VPN)"
     }
 
     // MARK: Full-tunnel probe
@@ -2907,7 +3098,15 @@ final class Engine {
     /// The tunnel and Wi-Fi state now. A full-tunnel VPN counts as up by its
     /// last probe, and as down until one has answered.
     private func readNetwork() -> NetworkReading {
-        reading(of: NetworkStatus.scan(deviceIP: deviceHost))
+        if let other = otherDevice { return reading(toOther: other) }
+        return reading(of: NetworkStatus.scan(deviceIP: deviceHost))
+    }
+
+    /// Another iPhone (Tools › Devices) is reached over the Wi-Fi both are on,
+    /// without the loopback: Wi-Fi stands for the tunnel.
+    private func reading(toOther other: OtherDevice) -> NetworkReading {
+        let wifi = NetworkStatus.links().wifi
+        return (wifi, wifi, wifi ? "Wi-Fi, to \(other.title)\(other.ip.isEmpty ? "" : " at \(other.ip)")" : "no Wi-Fi")
     }
 
     private func reading(of scan: NetworkStatus.Scan) -> NetworkReading {
@@ -2922,6 +3121,7 @@ final class Engine {
     /// fresh answer (half a second at most).
     @MainActor
     private func readNetworkSettled() async -> NetworkReading {
+        if otherDevice != nil { return readNetwork() }
         let scan = NetworkStatus.scan(deviceIP: deviceHost)
         guard let target = scan.probeTarget, freshFullTunnelAnswer(for: target) == nil
         else { return reading(of: scan) }
@@ -2936,7 +3136,7 @@ final class Engine {
     /// True when the tunnel is a full-tunnel VPN whose probe has no fresh
     /// answer, so it may still turn out to be up.
     private func awaitsFullTunnelProbe() -> Bool {
-        guard let target = NetworkStatus.scan(deviceIP: deviceHost).probeTarget else { return false }
+        guard otherDevice == nil, let target = NetworkStatus.scan(deviceIP: deviceHost).probeTarget else { return false }
         return freshFullTunnelAnswer(for: target) == nil
     }
 
@@ -2992,7 +3192,7 @@ final class Engine {
     /// Publish only what changed, so the poll doesn't redraw every view.
     private func publishNetwork(vpn: Bool, wifi: Bool, vpnText: String) {
         let wifiText = wifi ? "on" : "off"
-        let app = vpn ? Loopback.current(deviceIP: deviceHost) : nil
+        let app = vpn && otherDevice == nil ? Loopback.current(deviceIP: deviceHost) : nil
         if loopbackApp != app { loopbackApp = app }
         let taken = app == .wireGuard && WireGuardServer.status().state == .taken
         if wireGuardTaken != taken { wireGuardTaken = taken }
@@ -3059,6 +3259,11 @@ final class Engine {
     /// waits for the tunnel once iLoader X is back. Returns whether it's up.
     @MainActor
     func tunnelUp() async -> Bool {
+        // Another iPhone is reached over Wi-Fi: there's no tunnel to start.
+        if otherDevice != nil {
+            refreshNetworkStatus()
+            return vpnConnected
+        }
         // A full-tunnel VPN that loops Device IP back is already the tunnel, so
         // its probe answers before LocalDevVPN is opened over it.
         await settleNetworkStatus()
@@ -3113,7 +3318,7 @@ final class Engine {
     /// does. Waits for up to 3 s: a handshake comes first.
     @MainActor
     func wireGuardProblem() async -> WireGuardProblem? {
-        guard Loopback.current(deviceIP: deviceHost) == .wireGuard else { return nil }
+        guard otherDevice == nil, Loopback.current(deviceIP: deviceHost) == .wireGuard else { return nil }
         await WireGuardServer.shared.ready()
         if await Loopback.loopsBack(deviceHost, wait: 3000) { return nil }
         return WireGuardServer.status().state == .taken ? .portTaken : .nothingBack
@@ -3127,6 +3332,8 @@ final class Engine {
     /// it instead. Only tells anything while the tunnel is up.
     @MainActor
     func deviceIPIsUsable() -> Bool {
+        // Another iPhone's address: anything but one of this iPhone's own.
+        if let other = otherDevice { return other.ip.isEmpty || !NetworkStatus.isOwnAddress(other.ip) }
         let host = deviceHost
         guard NetworkStatus.isOwnAddress(host) else { return true }
         let fallback = Self.defaultDeviceIP
@@ -3614,7 +3821,7 @@ final class Engine {
     @MainActor
     func installPairing(into target: InstalledPairingTarget) async throws {
         try await ensurePairingConnection()
-        let path = pairingFilePath ?? PairingController.pairingFilePath()
+        let path = activePairingPath
         let udid = deviceUDID
         try await onDeviceQueue {
             let placement = try self.resolvePlacement(rpPairingPath: path, udid: udid)
@@ -3627,7 +3834,7 @@ final class Engine {
     @MainActor
     func installPairing(intoAll targets: [InstalledPairingTarget]) async throws {
         try await ensurePairingConnection()
-        let path = pairingFilePath ?? PairingController.pairingFilePath()
+        let path = activePairingPath
         let udid = deviceUDID
         // Resolved once for the whole run: minting the lockdown record can ask
         // the user to tap Trust, and every app is handed the same file anyway.
@@ -3655,6 +3862,9 @@ final class Engine {
     /// a fresh tunnel: `isConnected` still reads true after iOS tears one down.
     @MainActor
     private func ensurePairingConnection() async throws {
+        if let other = otherDevice {
+            return try await ensureOtherDeviceConnection(other)
+        }
         // No Wi-Fi check: this all runs over the loopback tunnel.
         guard await tunnelUp() else {
             throw EngineError.message(Loopback.notOnMessage(deviceIP: deviceHost))
@@ -3664,7 +3874,7 @@ final class Engine {
             throw EngineError.message(ErrorHelp.explained(L("Device IP is %@, one of this iPhone's own addresses, and iOS won't let an app connect to those. In Settings › Advanced, set Device IP back to 10.7.0.1, the default: the tunnel's other end, not its own.",
                                                             deviceHost)))
         }
-        let path = pairingFilePath ?? PairingController.pairingFilePath()
+        let path = activePairingPath
         guard fileExistsNonEmpty(path) else {
             throw EngineError.message(canSelfPair
                 ? L("No pairing file yet — tap “Generate pairing file” first.")
@@ -3673,6 +3883,28 @@ final class Engine {
         pairingFilePath = path
         let ip = deviceHost
         let device = try await openDeviceLink { try self.performConnect(ip: ip, pairingPath: path) }
+        deviceSummary = device.summary
+        deviceUDID = device.udid
+        deviceName = device.name
+        keepDeviceDetails(device.details)
+        pairingStatus = L("connected")
+    }
+
+    /// `ensurePairingConnection` for another iPhone (Tools › Devices): Wi-Fi,
+    /// its own pairing file, and the link at its address.
+    @MainActor
+    private func ensureOtherDeviceConnection(_ other: OtherDevice) async throws {
+        refreshNetworkStatus()
+        guard wifiConnected else {
+            throw EngineError.message(L("Join Wi-Fi: iLoader X reaches %@ over the Wi-Fi both iPhones are on.", other.title))
+        }
+        guard DeviceTargets.shared.hasPairing(other.udid) else {
+            throw EngineError.message(L("iLoader X has no pairing for %@ any more. Pair it again in Tools › Devices, or tap Install, which pairs it first.", other.title))
+        }
+        await DevicesManager.shared.ensureLocalNetwork()
+        let ip = deviceHost
+        let path = activePairingPath
+        let device = try await onDeviceQueue { try self.performConnect(ip: ip, pairingPath: path) }
         deviceSummary = device.summary
         deviceUDID = device.udid
         deviceName = device.name
@@ -3878,7 +4110,7 @@ final class Engine {
         let udid = deviceUDID ?? ""
         let device = deviceName ?? ""
         log("=== Refreshing \(name) from \((ipaPath as NSString).lastPathComponent) ===")
-        let path = pairingFilePath ?? PairingController.pairingFilePath()
+        let path = activePairingPath
         // The app before this one may have needed Airplane Mode again.
         try await MobileDataMode.shared.requireInternet(.signing)
         let signed: String
@@ -3898,7 +4130,7 @@ final class Engine {
         let ip = deviceHost
         // iOS may drop the tunnel during signing and `isConnected` doesn't
         // detect it, so reconnect first (same as install).
-        try await openDeviceLink { try self.connection.connect(deviceIP: ip, pairingFilePath: path) }
+        try await openDeviceLink { try self.dial(ip: ip, path: path) }
         try await onDeviceQueue {
             guard self.connection.isConnected else { throw EngineError.message(L("Device link dropped — reconnect.")) }
             try self.connection.installSignedApp(bundlePath: signed)
@@ -4098,8 +4330,8 @@ final class Engine {
             // No VPN, no pairing file, a Device IP lockdownd can't be reached
             // on either, or an iOS (26.4+) whose lockdownd hangs up on the
             // loopback: nothing else to try.
-            let path = pairingFilePath ?? PairingController.pairingFilePath()
-            guard vpnConnected, PairingFileKind.of(path: path).hasLockdown,
+            let path = activePairingPath
+            guard otherDevice == nil, vpnConnected, PairingFileKind.of(path: path).hasLockdown,
                   !NetworkStatus.isOwnAddress(deviceHost),
                   Self.lockdownWorksOverLoopback else { throw error }
             log("Developer Mode: the tunnel didn't open (\(short(error))). Asking lockdownd directly …")
@@ -4195,6 +4427,12 @@ final class Engine {
         do {
             let rpPairing = try Data(contentsOf: URL(fileURLWithPath: rpPairingPath))
 
+            // Another iPhone (Tools › Devices) gets its RPPairing record alone:
+            // a lockdown record is made over the loopback, for this iPhone.
+            if let other = otherDevice {
+                log("Handing over \(other.title)'s RPPairing record on its own: SideStore nightlies from 20 September 2026 on and StikDebug (sideloaded) read it.")
+                return rpPairingPath
+            }
             let lockdown: Data
             if let cached = CompositePairingFile.cachedLockdownRecord(forUDID: udid) {
                 lockdown = cached
@@ -4642,6 +4880,33 @@ enum Guides {
             title: L("Pair this iPhone in Settings"),
             systemImage: "lock.iphone",
             steps: steps,
+            actionLabel: nil, actionURLString: nil)
+    }
+
+    /// Pairing another iPhone (Tools › Devices) from its Settings: the code
+    /// is read here and typed there.
+    static func pairingOther(_ name: String) -> Guide {
+        Guide(
+            title: L("Pair %@ in its Settings", name),
+            systemImage: "iphone.gen3.radiowaves.left.and.right",
+            steps: [
+                L("Keep both iPhones on the same Wi-Fi, and this one open on iLoader X."),
+                L("On %@, open Settings › Privacy & Security › Developer Mode.", name),
+                L("Tap “Pair with %@” at the bottom.", PairingController.peerHostName),
+                L("Enter its passcode if it asks, then type the code iLoader X shows here."),
+            ],
+            actionLabel: nil, actionURLString: nil)
+    }
+
+    /// Waiting for Wi-Fi, over which another iPhone (Tools › Devices) is reached.
+    static func otherDeviceWiFi(_ name: String) -> Guide {
+        Guide(
+            title: L("Join Wi-Fi"),
+            systemImage: "wifi",
+            steps: [
+                L("iLoader X reaches %@ over Wi-Fi, without Loopback: join the same Wi-Fi it's on.", name),
+                L("To install on this iPhone instead, select This iPhone in Tools › Devices."),
+            ],
             actionLabel: nil, actionURLString: nil)
     }
 

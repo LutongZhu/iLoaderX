@@ -1329,6 +1329,12 @@ final class JITManager: ObservableObject {
             lastError = ErrorHelp.explained(L("An install is already running. Wait for it to finish, then try again."))
             return
         }
+        // How JIT is kept on is judged by this iPhone's own chip and iOS
+        // (`JITDevice`), and the session stays open for as long as the app runs.
+        if let other = engine.otherDevice {
+            lastError = L("JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.", other.title)
+            return
+        }
         lastError = nil
         lastSuccess = nil
         startingBundleID = app.bundleID
@@ -1343,7 +1349,7 @@ final class JITManager: ObservableObject {
                     // data alone needs Airplane Mode.
                     try await MobileDataMode.shared.prepareNewTunnel()
                     let deviceIP = engine.deviceHost
-                    let pairingFilePath = engine.pairingFilePath ?? PairingController.pairingFilePath()
+                    let pairingFilePath = engine.activePairingPath
                     start(app, jitProtocol, deviceIP: deviceIP, pairingFilePath: pairingFilePath)
                     startingBundleID = nil
                     // Airplane Mode stays on until the session's tunnel is up.

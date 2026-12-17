@@ -68,7 +68,11 @@ enum DeveloperDiskImage {
     /// From iOS 26.4 the image goes on as a cryptex, as StikDebug installs it
     /// there (and pymobiledevice3 over a tunnel).
     static var installsAsCryptex: Bool {
-        ProcessInfo.processInfo.isOperatingSystemAtLeast(
+        // Another iPhone (Tools › Devices) by its own iOS, as its connection told.
+        if let ios = Engine.shared.otherDevice?.ios, !ios.isEmpty {
+            return SideBySideManager.version(ios, isAtLeast: 26, 4)
+        }
+        return ProcessInfo.processInfo.isOperatingSystemAtLeast(
             OperatingSystemVersion(majorVersion: 26, minorVersion: 4, patchVersion: 0))
     }
 

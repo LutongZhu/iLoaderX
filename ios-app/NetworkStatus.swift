@@ -597,3 +597,85 @@ private final class RemotePairingAdvertFinder: NSObject, NetServiceBrowserDelega
                                            summary: "port \(sender.port)"))
     }
 }
+
+// MARK: - Other iPhones on this Wi-Fi (Tools › Devices)
+
+extension NetworkStatus {
+
+    /// Every `_remotepairing._tcp` service on this Wi-Fi with an IPv4 address,
+    /// each with the identifier its TXT record publishes: how Tools › Devices
+    /// finds a paired iPhone again at a new address, and lists the ones it
+    /// could pair. This iPhone's own is among them; `DeviceTargets.sort`
+    /// leaves it out.
+    ///
+    /// Blocks for `timeout`, collecting what resolves. The browse runs on the
+    /// main run loop, so never call this on the main thread.
+    static func remotePairingAdverts(timeout: TimeInterval = 4) -> [DeviceTargets.Advert] {
+        precondition(!Thread.isMainThread, "the browse needs the main run loop")
+        let collector = RemotePairingAdvertCollector()
+        DispatchQueue.main.async { collector.start() }
+        Thread.sleep(forTimeInterval: timeout)
+        let found = DispatchQueue.main.sync { () -> [DeviceTargets.Advert] in
+            collector.stop()
+            return collector.adverts
+        }
+        return found
+    }
+}
+
+/// Browses `_remotepairing._tcp` and keeps every service that resolves.
+/// Main thread only.
+private final class RemotePairingAdvertCollector: NSObject, NetServiceBrowserDelegate, NetServiceDelegate {
+
+    private let browser = NetServiceBrowser()
+    /// Held while they resolve, or they'd go away.
+    private var services: [NetService] = []
+    private(set) var adverts: [DeviceTargets.Advert] = []
+
+    func start() {
+        browser.delegate = self
+        // Common modes, so a scroll doesn't hold the callbacks back.
+        browser.remove(from: .main, forMode: .default)
+        browser.schedule(in: .main, forMode: .common)
+        browser.searchForServices(ofType: "_remotepairing._tcp.", inDomain: "local.")
+    }
+
+    /// Their delegates are unretained, so they're cleared before this goes.
+    func stop() {
+        browser.delegate = nil
+        browser.stop()
+        for service in services {
+            service.delegate = nil
+            service.stop()
+        }
+        services.removeAll()
+    }
+
+    func netServiceBrowser(_ browser: NetServiceBrowser, didFind service: NetService, moreComing: Bool) {
+        services.append(service)
+        service.delegate = self
+        service.remove(from: .main, forMode: .default)
+        service.schedule(in: .main, forMode: .common)
+        service.resolve(withTimeout: 3)
+    }
+
+    func netServiceDidResolveAddress(_ sender: NetService) {
+        guard sender.port > 0, sender.port <= Int(UInt16.max) else { return }
+        var identifier = ""
+        if let txt = sender.txtRecordData() {
+            let fields = NetService.dictionary(fromTXTRecord: txt)
+            identifier = fields["identifier"].flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        }
+        for data in sender.addresses ?? [] {
+            let host: String? = data.withUnsafeBytes { raw in
+                guard let base = raw.baseAddress, raw.count >= MemoryLayout<sockaddr>.size else { return nil }
+                let addr = base.assumingMemoryBound(to: sockaddr.self)
+                guard Int32(addr.pointee.sa_family) == AF_INET else { return nil }
+                return NetworkStatus.numericHost(addr, length: socklen_t(raw.count))
+            }
+            guard let host, DeviceTargets.validIPv4(host) else { continue }
+            let advert = DeviceTargets.Advert(identifier: identifier, ip: host, port: UInt16(sender.port))
+            if !adverts.contains(advert) { adverts.append(advert) }
+        }
+    }
+}

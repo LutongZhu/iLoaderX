@@ -66,6 +66,9 @@ typedef struct {
     char *host_alt_irk_hex;
     // The address the device connected from: its IP on this network.
     char *device_address;
+    // The device's RemotePairing identifier: what its _remotepairing._tcp
+    // service publishes as `identifier`.
+    char *device_identifier;
 } SIPairResult;
 
 // Stops one si_pairing_run_host call from another thread.

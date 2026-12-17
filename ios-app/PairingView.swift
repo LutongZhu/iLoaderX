@@ -152,10 +152,13 @@ struct PairingView: View {
     private var deviceRows: [(String, String)] {
         let saved = engine.deviceDetails
         let dash = "—"
-        let udid = saved?.udid ?? engine.deviceUDID
+        // What the last connection said is another iPhone's while one is
+        // selected in Tools › Devices.
+        let live = !engine.worksOnOtherDevice
+        let udid = saved?.udid ?? (live ? engine.deviceUDID : nil)
             ?? PairingFileKind.of(path: PairingController.pairingFilePath()).udid
         return [
-            (L("Name"), saved?.name ?? engine.deviceName ?? dash),
+            (L("Name"), saved?.name ?? (live ? engine.deviceName : nil) ?? dash),
             (L("Model"), saved?.model ?? DeviceDetails.localModel ?? dash),
             ("iOS", saved?.ios ?? UIDevice.current.systemVersion),
             ("UDID", udid ?? dash),

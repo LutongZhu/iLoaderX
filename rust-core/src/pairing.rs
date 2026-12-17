@@ -48,6 +48,10 @@ pub struct PairResult {
     pub host_alt_irk_hex: *mut c_char,
     /// The address the device connected from: its IP on this network.
     pub device_address: *mut c_char,
+    /// The device's RemotePairing identifier (its accountID): what its own
+    /// `_remotepairing._tcp` service publishes as `identifier`, so it can be
+    /// recognized on the network at a new address.
+    pub device_identifier: *mut c_char,
 }
 
 impl PairResult {
@@ -60,6 +64,7 @@ impl PairResult {
             pairing_file_path: ptr::null_mut(),
             host_alt_irk_hex: ptr::null_mut(),
             device_address: ptr::null_mut(),
+            device_identifier: ptr::null_mut(),
         }
     }
 }
@@ -197,6 +202,7 @@ pub unsafe fn run_host(
             (*out).pairing_file_path = cstr(res.path);
             (*out).host_alt_irk_hex = cstr(res.host_alt_irk_hex);
             (*out).device_address = cstr(res.address);
+            (*out).device_identifier = cstr(res.identifier);
             0
         }
         Err(Failure::Failed(e)) => {
@@ -221,6 +227,7 @@ struct Paired {
     path: String,
     host_alt_irk_hex: String,
     address: String,
+    identifier: String,
 }
 
 /// The run on its own runtime, blocking. A panic in it, idevice's code
@@ -445,6 +452,7 @@ async fn save(n: Negotiated, out_path: &str) -> Result<Paired, String> {
         host_alt_irk_hex: hex(&n.host_alt_irk),
         // The device dialled us over the network, so this is where to reach it.
         address: n.peer_addr.ip().to_canonical().to_string(),
+        identifier: n.peer.account_id,
     })
 }
 
@@ -510,6 +518,7 @@ pub unsafe fn result_free(r: *mut PairResult) {
         (*r).pairing_file_path,
         (*r).host_alt_irk_hex,
         (*r).device_address,
+        (*r).device_identifier,
     ] {
         if !p.is_null() {
             drop(CString::from_raw(p));

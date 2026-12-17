@@ -54,6 +54,11 @@ struct ContentView: View {
                         if !engine.osSupported {
                             osRequirement.cascadeItem(cascade(2))
                         // Not when Install starts LocalDevVPN itself.
+                        } else if let other = engine.otherDevice {
+                            // Another iPhone needs Wi-Fi, not Loopback.
+                            if !engine.wifiConnected {
+                                wifiRequirement(other).cascadeItem(cascade(2))
+                            }
                         } else if !engine.tunnelAvailable {
                             vpnRequirement.cascadeItem(cascade(2))
                         }
@@ -177,13 +182,18 @@ struct ContentView: View {
 
     /// A stable identity so the dot cross-fades when its meaning changes.
     private var statusDotID: String {
-        engine.deviceSummary ?? (engine.vpnConnected ? "up" : "down")
+        (engine.otherDevice.map { "other:" + $0.udid } ?? "")
+            + (engine.deviceSummary ?? (engine.vpnConnected ? "up" : "down"))
     }
 
     @ViewBuilder
     private var statusDot: some View {
         if let summary = engine.deviceSummary {
             StatusDot(text: summary, color: Theme.positive)
+        } else if let other = engine.otherDevice {
+            // Another iPhone (Tools › Devices), reached over Wi-Fi.
+            StatusDot(text: L("On %@", other.title),
+                      color: engine.wifiConnected ? Theme.accent : Theme.negative)
         } else if engine.vpnConnected {
             StatusDot(text: L("Tunnel connected"), color: Theme.positive)
         } else if engine.startsVPNWhenNeeded {
@@ -879,6 +889,29 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
             pairingImportButton
             pairingDocsLink
+        }
+    }
+
+    // MARK: Another iPhone's Wi-Fi requirement
+
+    /// Shown while another iPhone is selected (Tools › Devices) and there's no
+    /// Wi-Fi, over which it's reached.
+    private func wifiRequirement(_ other: OtherDevice) -> some View {
+        PanelCard {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "wifi.exclamationmark")
+                    .font(.title3)
+                    .foregroundStyle(Theme.negative)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("Join Wi-Fi"))
+                        .font(.subheadline.weight(.medium))
+                    Text(L("iLoader X reaches %@ over Wi-Fi, without Loopback: join the same Wi-Fi it's on.", other.title))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
     }
 

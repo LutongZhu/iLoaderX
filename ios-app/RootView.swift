@@ -26,6 +26,7 @@ struct RootView: View {
         case location(ToolPopup)
         case apps(ToolPopup)
         case profiles(ToolPopup)
+        case devices(ToolPopup)
         case jit(ToolPopup)
     }
 
@@ -70,6 +71,7 @@ struct RootView: View {
     @ObservedObject private var appsManager = SideloadedAppsManager.shared
     /// The app's own, cleared when Tools › Devices selects another iPhone.
     @ObservedObject private var profilesManager = ProfilesManager.shared
+    @ObservedObject private var devicesManager = DevicesManager.shared
     @StateObject private var sideBySideManager = SideBySideManager()
     @StateObject private var sourcesManager = SourcesManager()
     @StateObject private var jitManager = JITManager()
@@ -96,6 +98,7 @@ struct RootView: View {
                       entitlementsManager: entitlementsManager,
                       appsManager: appsManager,
                       profilesManager: profilesManager,
+                      devicesManager: devicesManager,
                       sideBySideManager: sideBySideManager,
                       sourcesManager: sourcesManager,
                       jitManager: jitManager)
@@ -237,6 +240,7 @@ struct RootView: View {
                      locationManager.popups.map(PopupItem.location),
                      appsManager.popups.map(PopupItem.apps),
                      profilesManager.popups.map(PopupItem.profiles),
+                     devicesManager.popups.map(PopupItem.devices),
                      jitManager.popups.map(PopupItem.jit)]
         let waiting = pages.filter { $0.contains(where: blocks) }
         let others = pages.filter { !$0.contains(where: blocks) }
@@ -268,11 +272,11 @@ struct RootView: View {
         switch item {
         case .install(.error), .install(.certConflict), .pairing(.error),
              .certificates(.error), .entitlements(.error), .location(.error), .apps(.error),
-             .profiles(.error), .jit(.error):
+             .profiles(.error), .devices(.error), .jit(.error):
             .error
         case .install(.success), .pairing(.success),
              .certificates(.success), .location(.success), .apps(.success), .profiles(.success),
-             .jit(.success):
+             .devices(.success), .jit(.success):
             .success
         // Apple granting nothing it was asked for is a failure.
         case .entitlements(.results(_, let outcomes)):
@@ -294,7 +298,7 @@ struct RootView: View {
         case .install(let popup):    engine.blocks(popup)
         case .pairing(let popup):    pairingManager.blocks(popup)
         // The Tools pages only report; nothing waits on their popups.
-        case .certificates, .entitlements, .location, .apps, .profiles, .jit: false
+        case .certificates, .entitlements, .location, .apps, .profiles, .devices, .jit: false
         }
     }
 
@@ -331,7 +335,7 @@ struct RootView: View {
             nil
         case .pairing(.pairingCode), .pairing(.pairInSettings):
             .pairingPage
-        case .pairing, .certificates, .entitlements, .location, .apps, .profiles, .jit:
+        case .pairing, .certificates, .entitlements, .location, .apps, .profiles, .devices, .jit:
             nil
         }
     }
@@ -370,6 +374,7 @@ struct RootView: View {
         case .location(let popup):     locationManager.closePopup(popup)
         case .apps(let popup):         appsManager.closePopup(popup)
         case .profiles(let popup):     profilesManager.closePopup(popup)
+        case .devices(let popup):      devicesManager.closePopup(popup)
         case .jit(let popup):          jitManager.closePopup(popup)
         }
     }
@@ -412,6 +417,8 @@ struct RootView: View {
             toolPopup(popup, successTitle: L("Sideloaded apps")) { appsManager.closePopup(popup) }
         case .profiles(let popup):
             toolPopup(popup, successTitle: L("Profiles")) { profilesManager.closePopup(popup) }
+        case .devices(let popup):
+            toolPopup(popup, successTitle: L("Devices")) { devicesManager.closePopup(popup) }
         case .jit(let popup):
             toolPopup(popup, successTitle: L("JIT")) { jitManager.closePopup(popup) }
         }
@@ -603,6 +610,7 @@ struct ToolsView: View {
     @ObservedObject var entitlementsManager: EntitlementsManager
     @ObservedObject var appsManager: SideloadedAppsManager
     @ObservedObject var profilesManager: ProfilesManager
+    @ObservedObject var devicesManager: DevicesManager
     @ObservedObject var sideBySideManager: SideBySideManager
     @ObservedObject var sourcesManager: SourcesManager
     @ObservedObject var jitManager: JITManager
@@ -676,13 +684,20 @@ struct ToolsView: View {
                         .buttonStyle(.plain, sound: .tick)
                         .cascadeItem(rowIndex(7))
                         NavigationLink {
+                            DevicesView(manager: devicesManager)
+                        } label: {
+                            ToolTile(image: "DevicesLogo", title: L("Devices"))
+                        }
+                        .buttonStyle(.plain, sound: .tick)
+                        .cascadeItem(rowIndex(8))
+                        NavigationLink {
                             SourcesView(manager: sourcesManager, appsManager: appsManager)
                         } label: {
                             ToolTile(image: "SourcesLogo", title: L("Sources"),
                                      count: sourcesManager.updateCount(installed: appsManager.entries))
                         }
                         .buttonStyle(.plain, sound: .tick)
-                        .cascadeItem(rowIndex(8))
+                        .cascadeItem(rowIndex(9))
                     }
                 }
                 // No bottom padding: the tab bar's inset already clears the last

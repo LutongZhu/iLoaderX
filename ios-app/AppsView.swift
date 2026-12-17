@@ -398,6 +398,22 @@ final class SideloadedAppsManager: ObservableObject {
     /// Keeps `autoLoad` to a single attempt.
     private var didAutoLoad = false
 
+    /// Another iPhone selected (Tools › Devices): what was read is its own no
+    /// more. A refresh under way goes on, on the iPhone it started on.
+    func forget() {
+        guard !isRefreshing else { return }
+        entries = []
+        unmatched = []
+        refreshable = []
+        unrefreshable = 0
+        recorded = []
+        jobs = []
+        refreshSummary = nil
+        hasLoaded = false
+        lastRefreshed = nil
+        didAutoLoad = false
+    }
+
     /// The refresh in flight, kept so it can be called off between apps.
     private var refreshTask: Task<RefreshOutcome, Never>?
 
@@ -475,6 +491,10 @@ final class SideloadedAppsManager: ObservableObject {
         // What SideInstaller installed and is gone is forgotten.
         let onDevice = Set(inventory.apps.compactMap { $0["CFBundleIdentifier"] as? String })
         if !onDevice.isEmpty { InstalledAppsLedger.keep(onDevice) }
+        // What each one's profile says now, for Tools › Devices' days left.
+        InstalledAppsLedger.sync(Dictionary(matched.entries.map {
+            ($0.app.bundleID, (name: $0.app.name, expires: $0.current?.expirationDate))
+        }, uniquingKeysWith: { first, _ in first }))
         recorded = InstalledAppsLedger.installed()
         await rebuildRefreshable()
         hasLoaded = true

@@ -121,6 +121,11 @@ final class PairingController {
         let deviceModel: String
         /// The address it connected from: its IP on this network.
         let address: String
+        /// The UDID its pairing gave (RemotePairing's), "" when it gave none.
+        var udid: String = ""
+        /// Its RemotePairing identifier: what its `_remotepairing._tcp`
+        /// service publishes as `identifier` (Tools › Devices finds it by it).
+        var identifier: String = ""
     }
 
     /// One run of the host. Main-actor bound like the controller: the
@@ -323,7 +328,8 @@ final class PairingController {
                     model: cStr(result.device_model),
                     udid: cStr(result.device_udid),
                     path: cStr(result.pairing_file_path),
-                    address: cStr(result.device_address))
+                    address: cStr(result.device_address),
+                    identifier: cStr(result.device_identifier))
             } else {
                 let msg = cStr(result.error)
                 outcome = .failure(msg.isEmpty ? "pairing failed (rc=\(rc))" : msg)
@@ -338,7 +344,8 @@ final class PairingController {
     }
 
     private enum PairOutcome {
-        case success(name: String, model: String, udid: String, path: String, address: String)
+        case success(name: String, model: String, udid: String, path: String, address: String,
+                     identifier: String)
         case failure(String)
     }
 
@@ -370,7 +377,7 @@ final class PairingController {
         engine.pairingPIN = nil
 
         switch outcome {
-        case let .success(name, model, udid, path, address):
+        case let .success(name, model, udid, path, address, identifier):
             let size = (try? FileManager.default.attributesOfItem(atPath: path)[.size] as? Int) ?? 0
             engine.log("RPPairing: SUCCESS — \(model), UDID \(udid)")
             engine.log("RPPairing: pairing file written to \(path) (\(size) bytes)")
@@ -388,7 +395,7 @@ final class PairingController {
                 CompositePairingFile.invalidateMerged()
                 overSettings.finish(paired: true)
                 resolve(run, .success(PairedDevice(path: path, deviceName: name, deviceModel: model,
-                                                   address: address)))
+                                                   address: address, udid: udid, identifier: identifier)))
             }
         case let .failure(message):
             // A cancelled run ends with “pairing cancelled”: not a failure.
@@ -401,15 +408,15 @@ final class PairingController {
 
     private func finishPeer(_ outcome: PairOutcome, _ run: HostRun) {
         switch outcome {
-        case let .success(name, model, udid, path, address):
+        case let .success(name, model, udid, path, address, identifier):
             let size = (try? FileManager.default.attributesOfItem(atPath: path)[.size] as? Int) ?? 0
-            engine.log("RPPairing: SUCCESS — \(model), UDID \(udid), connected from \(address)")
+            engine.log("RPPairing: SUCCESS — \(model), UDID \(udid), identifier \(identifier), connected from \(address)")
             engine.log("RPPairing: their pairing file written to \(path) (\(size) bytes)")
             if size == 0 {
                 resolve(run, .failure(PairingError.zeroBytes))
             } else {
                 resolve(run, .success(PairedDevice(path: path, deviceName: name, deviceModel: model,
-                                                   address: address)))
+                                                   address: address, udid: udid, identifier: identifier)))
             }
         case let .failure(message):
             // A cancelled run ends with “pairing cancelled”: not a failure.

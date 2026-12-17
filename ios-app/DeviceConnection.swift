@@ -330,8 +330,11 @@ final class DeviceConnection {
     /// stores this iPhone's own record and falls back to its own lockdownd on
     /// 127.0.0.1. Never from iOS 26.4 on, where no lockdown record gets through
     /// (`Engine.canMintLockdownRecord`).
+    ///
+    /// `remotePort` is the port another iPhone's remote pairing service was
+    /// found on (Tools › Devices), dialled before the usual 49152.
     func connect(deviceIP: String, pairingFilePath: String, hostname: String = "iLoader X",
-                 allowLockdownMinting: Bool = true) throws {
+                 allowLockdownMinting: Bool = true, remotePort: UInt16? = nil) throws {
         // Mobile Data Mode keeps the tunnel open while it answers: a new one
         // would be refused on mobile data alone. Only this iPhone's own, never
         // another iPhone's (Side by Side, the one caller that can't mint).
@@ -372,7 +375,8 @@ final class DeviceConnection {
                     try connectRemotePairing(deviceIP: deviceIP,
                                              pairingFilePath: pairingFilePath,
                                              hostname: hostname,
-                                             findsMovedPort: allowLockdownMinting)
+                                             findsMovedPort: allowLockdownMinting,
+                                             firstPort: allowLockdownMinting ? nil : remotePort)
                 } else {
                     try connectCoreDeviceProxy(deviceIP: deviceIP,
                                                pairingFilePath: pairingFilePath,
@@ -429,7 +433,8 @@ final class DeviceConnection {
     /// wait for ever on one that never answers, as the iPhone's other
     /// listeners do.
     private func connectRemotePairing(deviceIP: String, pairingFilePath: String,
-                                      hostname: String, findsMovedPort: Bool) throws {
+                                      hostname: String, findsMovedPort: Bool,
+                                      firstPort: UInt16? = nil) throws {
         var pf: OpaquePointer?
         try pairingFilePath.withCString { p in
             try check(rp_pairing_file_read(p, &pf), "failed to read pairing file at \(pairingFilePath)")
@@ -463,7 +468,10 @@ final class DeviceConnection {
             return Self.refusedOutright(failure) ? .refused(failure) : .failed(failure)
         }
         var port = Self.rsdPort
-        if findsMovedPort, let moved = movedListenerPort {
+        if let firstPort, firstPort != Self.rsdPort {
+            Engine.shared.log("Dialling port \(firstPort), where its remote pairing service was found …")
+            port = firstPort
+        } else if findsMovedPort, let moved = movedListenerPort {
             Engine.shared.log("Dialling port \(moved), where this iPhone's remote pairing listener was found before …")
             port = moved
         }
@@ -472,7 +480,8 @@ final class DeviceConnection {
         var passed: [UInt16] = []
         if port != Self.rsdPort, let notThere = miss.notThere {
             Engine.shared.log("Port \(port) \(notThere). Dialling \(Self.rsdPort) …")
-            movedListenerPort = nil
+            // Only this iPhone's own listener's port is remembered here.
+            if firstPort == nil { movedListenerPort = nil }
             passed.append(port)
             port = Self.rsdPort
             guard let retried = try reach(port) else { return }
