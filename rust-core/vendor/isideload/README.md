@@ -954,10 +954,39 @@ back the anisette state and an existing certificate.**
 `rust-core/src/account.rs` uses both to hand the signed-in account to another
 app (`account_config`). Local; upstream has neither.
 
+**21. `src/sideload/sideloader.rs` — Increased Memory Limit judged by the
+profile Apple issues (siboot X 2.10.0, checked against GetMoreRam).**
+
+Change 13's `Required` stopped the sign as soon as Apple answered the
+capability request with an error, and `Preferred` only logged it. Neither
+looked at what the profile then granted. Apple answers with an error, too, for
+an App ID that has the capability already, and the profile is what the app is
+signed with. Now:
+
+- No answer to the request stops anything: each App ID's refusal is kept
+  (`apple_words`, the deepest context or cause of the report), and the main
+  App ID's goes with the bundle.
+- Once the profile is downloaded, `profile_has_increased_memory` reads
+  `com.apple.developer.kernel.increased-memory-limit` from it (true only as a
+  boolean `true`).
+- `Required` (Madeira) without it stops the sign with `memory_check`'s words:
+  "Apple refused Increased Memory Limit, which Madeira needs (Apple's words)."
+  when Apple refused it, else "Apple's profile for Madeira came without
+  Increased Memory Limit, which it needs. Try again in a minute." Before,
+  Madeira was installed without it and nothing said so when Apple's answer was
+  a success but the profile still lacked it.
+- `Preferred` without it logs `memory_note`, with Apple's words when it refused.
+- An App ID that had it already goes on (logged).
+
+Tests: `cargo test -p isideload --lib sideloader` (`memory_is_judged_by_the_profile`,
+`the_entitlement_counts_only_when_true`, `apple_words_are_the_last_line`).
+Local; not yet committed to the fork branch (`scripts/vendor-forks.sh check`
+reports it until it is). Not tested: a sign with an Apple ID.
+
 ## Moving to a newer upstream
 
 Rebase the fork branch onto the new revision (NOTES.md, "Vendored crates"),
-after committing changes 16–18 and change 3's other-number fix to it (they're
+after committing changes 16–18 and 21 and change 3's other-number fix to it (they're
 in this folder only for now, so `scripts/vendor-forks.sh check` reports them),
 and drop or shrink each commit whose change upstream now has. What to watch
 for, change by change:

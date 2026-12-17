@@ -51,6 +51,83 @@ impl MemoryLimit {
     }
 }
 
+/// The entitlement the Increased Memory Limit capability puts in a profile.
+pub const INCREASED_MEMORY_ENTITLEMENT: &str = "com.apple.developer.kernel.increased-memory-limit";
+
+/// Whether Apple's profile grants Increased Memory Limit.
+fn profile_has_increased_memory(profile: &crate::dev::app_ids::Profile) -> bool {
+    apple_codesign_quick::ProvisioningProfile::parse(profile.encoded_profile.as_ref())
+        .map(|p| entitlements_have_increased_memory(p.entitlements()))
+        .unwrap_or(false)
+}
+
+/// Whether a profile's entitlements grant Increased Memory Limit.
+pub fn entitlements_have_increased_memory(entitlements: &plist::Dictionary) -> bool {
+    entitlements
+        .get(INCREASED_MEMORY_ENTITLEMENT)
+        .and_then(plist::Value::as_boolean)
+        == Some(true)
+}
+
+/// Apple's words from a refusal, for the note: the last of the report's
+/// lines that says something (its context lines say only what was asked).
+fn apple_words(e: &Report) -> String {
+    // The deepest context or cause that says anything, without the
+    // report's own decoration (where in the source each context was added).
+    let mut words = String::new();
+    for node in e.iter_reports() {
+        let text = node.format_current_context().to_string();
+        if !text.trim().is_empty() {
+            words = text;
+        }
+        let mut next = node.current_context_error_source();
+        while let Some(error) = next {
+            let message = error.to_string();
+            if !message.trim().is_empty() && !words.contains(&message) {
+                words = message;
+            }
+            next = error.source();
+        }
+    }
+    words
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .last()
+        .unwrap_or("")
+        .trim_end_matches('.')
+        .to_string()
+}
+
+/// Why an app that needs Increased Memory Limit can't be installed: the
+/// profile came without it. None when it's fine (`has` it, or not needed).
+pub fn memory_check(limit: MemoryLimit, has: bool, refused: Option<&str>, app: &str) -> Option<String> {
+    if limit != MemoryLimit::Required || has {
+        return None;
+    }
+    Some(match refused.filter(|why| !why.is_empty()) {
+        Some(why) => format!(
+            "Apple refused Increased Memory Limit, which {app} needs ({}).",
+            why.trim_end_matches('.')
+        ),
+        None => format!(
+            "Apple's profile for {app} came without Increased Memory Limit, which it needs. Try again in a minute."
+        ),
+    })
+}
+
+/// What the log says when the profile came without Increased Memory Limit,
+/// with Apple's words when it refused it.
+pub fn memory_note(refused: Option<&str>) -> String {
+    match refused.filter(|why| !why.is_empty()) {
+        Some(why) => format!(
+            "Apple didn't add Increased Memory Limit to its profile ({}).",
+            why.trim_end_matches('.')
+        ),
+        None => "Apple didn't add Increased Memory Limit to its profile.".to_string(),
+    }
+}
+
 /// Whether `app` is an app store that refreshes itself. Once Apple expires its
 /// App ID (7 days after it was registered, on a free team), it registers a new
 /// one and refreshes by installing that App ID's profiles, without signing
@@ -230,8 +307,11 @@ impl Sideloader {
                     )
                 })?;
 
-            // Each App ID is configured on its own session, all at once.
-            try_join_all(app_ids.iter_mut().map(|app_id| {
+            // Each App ID is configured on its own session, all at once. A
+            // refusal of Increased Memory Limit doesn't stop anything here: the
+            // profile Apple issues says whether the app has it (an App ID that
+            // has it already gets an error back from Apple all the same).
+            let refusals = try_join_all(app_ids.iter_mut().map(|app_id| {
                 let mut session = app_id_session.clone();
                 let (team, app_group) = (&team, &app_group);
                 async move {
@@ -241,29 +321,40 @@ impl Sideloader {
                             .assign_app_group(team, app_group, app_id, None)
                             .await?;
                     }
+                    let mut refused = None;
                     if memory_limit != MemoryLimit::Off {
                         match session.add_increased_memory_limit(team, app_id).await {
                             Ok(()) => {
                                 info!("Increased Memory Limit enabled for {}", app_id.identifier)
                             }
-                            Err(e) if memory_limit == MemoryLimit::Preferred => warn!(
-                                "Couldn't enable Increased Memory Limit for {}, signing without it: {e}",
-                                app_id.identifier
-                            ),
-                            Err(e) => return Err(e),
+                            Err(e) => {
+                                warn!(
+                                    "Apple refused Increased Memory Limit for {}: {e}",
+                                    app_id.identifier
+                                );
+                                refused = Some((app_id.identifier.clone(), apple_words(&e)));
+                            }
                         }
                     }
-                    Ok::<(), Report>(())
+                    Ok::<_, Report>(refused)
                 }
             }))
             .await?;
+            let memory_refused = refusals
+                .into_iter()
+                .flatten()
+                .find(|(identifier, _)| *identifier == main_app_id.identifier)
+                .map(|(_, why)| why);
 
             info!("App IDs configured");
-            Ok::<_, Report>((app, special, group_identifier, main_app_id))
+            Ok::<_, Report>((app, special, group_identifier, main_app_id, main_app_name, memory_limit, memory_refused))
         };
 
-        let ((), cert_identity, (mut app, special, group_identifier, main_app_id)) =
-            try_join3(registration, certificate, bundle).await?;
+        let (
+            (),
+            cert_identity,
+            (mut app, special, group_identifier, main_app_id, main_app_name, memory_limit, memory_refused),
+        ) = try_join3(registration, certificate, bundle).await?;
 
         // The profile has to come after the device and App IDs are set up; the
         // certificate goes into the bundle meanwhile.
@@ -290,6 +381,21 @@ impl Sideloader {
             },
         )
         .await?;
+
+        // Judged by the profile, as GetMoreRam does: an app that needs it
+        // (Madeira) stops here without it, rather than being installed
+        // without it with nothing said.
+        let has_memory = profile_has_increased_memory(&provisioning_profile);
+        if let Some(problem) =
+            memory_check(memory_limit, has_memory, memory_refused.as_deref(), &main_app_name)
+        {
+            bail!("{problem}");
+        }
+        if memory_limit == MemoryLimit::Preferred && !has_memory {
+            warn!("{}", memory_note(memory_refused.as_deref()));
+        } else if memory_limit != MemoryLimit::Off && has_memory && memory_refused.is_some() {
+            info!("Increased Memory Limit is in the profile: the App ID had it already");
+        }
 
         app.bundle.write_info()?;
         for ext in app.bundle.app_extensions_mut() {
@@ -434,5 +540,47 @@ mod tests {
         for limit in [Off, Required, Preferred] {
             assert_eq!(limit.for_app(None), limit);
         }
+    }
+
+    #[test]
+    fn memory_is_judged_by_the_profile() {
+        use super::{memory_check, memory_note};
+        use MemoryLimit::{Off, Preferred, Required};
+        // An App ID that had it already: Apple's error, but the profile has it.
+        assert_eq!(memory_check(Required, true, Some("already enabled"), "Madeira"), None);
+        assert_eq!(
+            memory_check(Required, false, Some("Capability not allowed."), "Madeira").as_deref(),
+            Some("Apple refused Increased Memory Limit, which Madeira needs (Capability not allowed).")
+        );
+        assert_eq!(
+            memory_check(Required, false, None, "Madeira").as_deref(),
+            Some("Apple's profile for Madeira came without Increased Memory Limit, which it needs. Try again in a minute.")
+        );
+        assert_eq!(memory_check(Required, false, Some(""), "Madeira"), memory_check(Required, false, None, "Madeira"));
+        // Another app is signed without it, with a word in the log.
+        for (limit, has) in [(Preferred, false), (Off, false), (Preferred, true)] {
+            assert_eq!(memory_check(limit, has, Some("no"), "Delta"), None);
+        }
+        assert_eq!(memory_note(Some("Not allowed.")), "Apple didn't add Increased Memory Limit to its profile (Not allowed).");
+        assert_eq!(memory_note(None), "Apple didn't add Increased Memory Limit to its profile.");
+    }
+
+    #[test]
+    fn the_entitlement_counts_only_when_true() {
+        use super::{entitlements_have_increased_memory, INCREASED_MEMORY_ENTITLEMENT};
+        let mut e = plist::Dictionary::new();
+        assert!(!entitlements_have_increased_memory(&e));
+        e.insert(INCREASED_MEMORY_ENTITLEMENT.into(), plist::Value::Boolean(false));
+        assert!(!entitlements_have_increased_memory(&e));
+        e.insert(INCREASED_MEMORY_ENTITLEMENT.into(), plist::Value::String("true".into()));
+        assert!(!entitlements_have_increased_memory(&e));
+        e.insert(INCREASED_MEMORY_ENTITLEMENT.into(), plist::Value::Boolean(true));
+        assert!(entitlements_have_increased_memory(&e));
+    }
+
+    #[test]
+    fn apple_words_are_the_last_line() {
+        let e = rootcause::report!("{}", "Bad request\nThe capability is not allowed for this team.");
+        assert_eq!(super::apple_words(&e), "The capability is not allowed for this team");
     }
 }

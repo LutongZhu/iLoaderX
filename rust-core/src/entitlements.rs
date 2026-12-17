@@ -10,9 +10,11 @@
 //! Unlike isideload's version, the capability ID is a parameter and the body is
 //! built with serde_json, so names containing quotes are escaped correctly.
 //!
-//! Capability IDs aren't validated here: Swift holds the list, and Apple decides
-//! what a team may enable. Each ID is sent as a separate request, so one refusal
-//! doesn't affect the rest, and every result is returned.
+//! Swift holds the list, and Apple decides what a team may enable; only names
+//! of the form Apple gives them are sent. Every capability goes in one request,
+//! as GetMoreRam can send them; when Apple refuses them together, each is asked
+//! for on its own, so one refusal doesn't affect the rest, and every result is
+//! returned.
 
 use std::ffi::c_char;
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -137,15 +139,13 @@ pub unsafe fn appid_enable(
         *out_error = cstr("empty App ID");
         return 2;
     }
-    let wanted: Vec<String> = capabilities
-        .split(',')
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .collect();
-    if wanted.is_empty() {
-        *out_error = cstr("no capabilities requested");
-        return 2;
-    }
+    let wanted = match wanted_capabilities(&capabilities) {
+        Ok(w) => w,
+        Err(e) => {
+            *out_error = cstr(e);
+            return 2;
+        }
+    };
 
     let result = catch_unwind(AssertUnwindSafe(|| {
         let (rt, dev, team) = (&session.rt, &mut session.dev, &session.team);
@@ -165,108 +165,50 @@ pub unsafe fn appid_enable(
             let team_id = team.team_id.clone();
             let mut results: Vec<CapabilityResult> = Vec::with_capacity(wanted.len());
 
-            for capability in &wanted {
-                let body = serde_json::json!({
-                    "data": {
-                        "relationships": {
-                            "bundleIdCapabilities": {
-                                "data": [{
-                                    "relationships": {
-                                        "capability": {
-                                            "data": { "id": capability, "type": "capabilities" }
-                                        }
-                                    },
-                                    "type": "bundleIdCapabilities",
-                                    "attributes": { "settings": [], "enabled": true }
-                                }]
-                            }
-                        },
-                        "id": &app.app_id_id,
-                        "attributes": {
-                            "hasExclusiveManagedCapabilities": false,
-                            "teamId": &team_id,
-                            "bundleType": "bundle",
-                            "identifier": &app.identifier,
-                            "seedId": &team_id,
-                            "name": &app.name
-                        },
-                        "type": "bundleIds"
+            // Every capability in one request, as GetMoreRam can send them: the
+            // App ID ends up with all of them whether Apple adds the request's
+            // list to its capabilities or puts it in their place. Only when
+            // Apple refuses them together are they asked for one by one, to
+            // say which one it refuses.
+            if wanted.len() > 1 {
+                let body = capabilities_body(&app.app_id_id, &team_id, &app.identifier, &app.name, &wanted);
+                match patch_app_id(dev, &app.app_id_id, body).await {
+                    Ok(()) => {
+                        tracing::info!("Entitlements: {} enabled on {}", wanted.join(", "), app.identifier);
+                        results.extend(wanted.iter().map(|c| CapabilityResult {
+                            capability: c.clone(),
+                            ok: true,
+                            error: String::new(),
+                        }));
                     }
-                })
-                .to_string();
-
-                // Fetch headers per request: they carry a one-time anisette
-                // password that can expire during a batch.
-                let mut headers = match dev.get_headers().await {
-                    Ok(h) => h,
                     Err(e) => {
-                        results.push(CapabilityResult {
-                            capability: capability.clone(),
-                            ok: false,
-                            error: format!("anisette headers: {}", report_text(&e)),
-                        });
-                        continue;
-                    }
-                };
-                // Set the JSON:API content type in this map, not on the builder.
-                // `GrandSlam::patch` already sets `text/x-xml-plist`;
-                // `RequestBuilder::headers` replaces same-named headers, while
-                // `RequestBuilder::header` would add a second Content-Type, which
-                // Apple rejects with an empty 400.
-                for (name, value) in [("Content-Type", JSON_API), ("Accept", JSON_API)] {
-                    match value.parse() {
-                        Ok(v) => {
-                            headers.insert(name, v);
-                        }
-                        Err(_) => continue,
+                        tracing::warn!("Entitlements: refused together ({e}); asking for each on its own");
                     }
                 }
-
-                let url = format!(
-                    "https://developerservices2.apple.com/services/v1/bundleIds/{}",
-                    app.app_id_id
-                );
-                let request = match dev.get_grandslam_client().patch(&url) {
-                    Ok(r) => r,
-                    Err(e) => {
-                        results.push(CapabilityResult {
-                            capability: capability.clone(),
-                            ok: false,
-                            error: format!("build request: {}", report_text(&e)),
-                        });
-                        continue;
-                    }
-                };
-
-                let sent = request.headers(headers).body(body).send().await;
-
-                match sent {
-                    Ok(response) => {
-                        let status = response.status();
-                        if status.is_success() {
+            }
+            if results.is_empty() {
+                for capability in &wanted {
+                    let body = capabilities_body(
+                        &app.app_id_id,
+                        &team_id,
+                        &app.identifier,
+                        &app.name,
+                        std::slice::from_ref(capability),
+                    );
+                    match patch_app_id(dev, &app.app_id_id, body).await {
+                        Ok(()) => {
                             tracing::info!("Entitlements: {capability} enabled on {}", app.identifier);
                             results.push(CapabilityResult {
                                 capability: capability.clone(),
                                 ok: true,
                                 error: String::new(),
                             });
-                        } else {
-                            let detail = response.text().await.unwrap_or_default();
-                            tracing::warn!(
-                                "Entitlements: {capability} refused ({status}) — {detail}"
-                            );
-                            results.push(CapabilityResult {
-                                capability: capability.clone(),
-                                ok: false,
-                                error: summarize_apple_error(status.as_u16(), &detail),
-                            });
+                        }
+                        Err(error) => {
+                            tracing::warn!("Entitlements: {capability} refused — {error}");
+                            results.push(CapabilityResult { capability: capability.clone(), ok: false, error });
                         }
                     }
-                    Err(e) => results.push(CapabilityResult {
-                        capability: capability.clone(),
-                        ok: false,
-                        error: format!("request failed: {}", error_text(&e)),
-                    }),
                 }
             }
 
@@ -288,6 +230,110 @@ pub unsafe fn appid_enable(
             2
         }
     }
+}
+
+/// The capabilities asked for, as Apple names them (`INCREASED_MEMORY_LIMIT`):
+/// comma-separated, each once, in the order given. Only names of that form are
+/// sent: anything else would be a request Apple can only refuse.
+fn wanted_capabilities(csv: &str) -> Result<Vec<String>, String> {
+    let mut wanted: Vec<String> = Vec::new();
+    for name in csv.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+        if !valid_capability(name) {
+            return Err(format!("not a capability: {name}"));
+        }
+        if !wanted.iter().any(|w| w == name) {
+            wanted.push(name.to_string());
+        }
+    }
+    if wanted.is_empty() {
+        return Err("no capabilities requested".into());
+    }
+    Ok(wanted)
+}
+
+/// `^[A-Z][A-Z0-9_]{0,63}$`: a capability id as Apple writes them.
+fn valid_capability(name: &str) -> bool {
+    let b = name.as_bytes();
+    !b.is_empty()
+        && b.len() <= 64
+        && b[0].is_ascii_uppercase()
+        && b.iter().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || *c == b'_')
+}
+
+/// The JSON:API body Xcode sends to change an App ID's capabilities
+/// (StosSign's `updateAppID`, GetMoreRam's request): the App ID's own
+/// attributes, as Apple has them, and one `bundleIdCapabilities` entry for each
+/// capability to enable.
+fn capabilities_body(app_id_id: &str, team_id: &str, identifier: &str, name: &str, capabilities: &[String]) -> String {
+    let entries: Vec<serde_json::Value> = capabilities
+        .iter()
+        .map(|c| {
+            serde_json::json!({
+                "type": "bundleIdCapabilities",
+                "attributes": { "settings": [], "enabled": true },
+                "relationships": {
+                    "capability": { "data": { "id": c, "type": "capabilities" } }
+                }
+            })
+        })
+        .collect();
+    serde_json::json!({
+        "data": {
+            "relationships": { "bundleIdCapabilities": { "data": entries } },
+            "id": app_id_id,
+            "attributes": {
+                "hasExclusiveManagedCapabilities": false,
+                "teamId": team_id,
+                "bundleType": "bundle",
+                "identifier": identifier,
+                "seedId": team_id,
+                "name": name
+            },
+            "type": "bundleIds"
+        }
+    })
+    .to_string()
+}
+
+/// Sends one capabilities PATCH for the App ID; Apple's words when it refuses.
+async fn patch_app_id(
+    dev: &mut isideload::dev::developer_session::DeveloperSession,
+    app_id_id: &str,
+    body: String,
+) -> Result<(), String> {
+    // Fetch headers per request: they carry a one-time anisette password that
+    // can expire during a batch.
+    let mut headers = dev
+        .get_headers()
+        .await
+        .map_err(|e| format!("anisette headers: {}", report_text(&e)))?;
+    // Set the JSON:API content type in this map, not on the builder.
+    // `GrandSlam::patch` already sets `text/x-xml-plist`;
+    // `RequestBuilder::headers` replaces same-named headers, while
+    // `RequestBuilder::header` would add a second Content-Type, which Apple
+    // rejects with an empty 400.
+    for (name, value) in [("Content-Type", JSON_API), ("Accept", JSON_API)] {
+        if let Ok(v) = value.parse() {
+            headers.insert(name, v);
+        }
+    }
+    let url = format!("https://developerservices2.apple.com/services/v1/bundleIds/{app_id_id}");
+    let request = dev
+        .get_grandslam_client()
+        .patch(&url)
+        .map_err(|e| format!("build request: {}", report_text(&e)))?;
+    let response = request
+        .headers(headers)
+        .body(body)
+        .send()
+        .await
+        .map_err(|e| format!("request failed: {}", error_text(&e)))?;
+    let status = response.status();
+    if status.is_success() {
+        return Ok(());
+    }
+    let detail = response.text().await.unwrap_or_default();
+    Err(summarize_apple_error(status.as_u16(), &detail))
 }
 
 /// Pull the human-readable part out of Apple's JSON:API error body, falling
@@ -323,7 +369,54 @@ fn summarize_apple_error(status: u16, body: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::unix_seconds;
+    use super::{capabilities_body, unix_seconds, wanted_capabilities};
+
+    #[test]
+    fn capabilities_are_apples_names_each_once() {
+        assert_eq!(
+            wanted_capabilities(" INCREASED_MEMORY_LIMIT, EXTENDED_VIRTUAL_ADDRESSING ,INCREASED_MEMORY_LIMIT,").unwrap(),
+            vec!["INCREASED_MEMORY_LIMIT", "EXTENDED_VIRTUAL_ADDRESSING"]
+        );
+        for bad in ["", " , ", "increased_memory_limit", "A-B", "\"X\"", "1ABC"] {
+            assert!(wanted_capabilities(bad).is_err(), "{bad:?}");
+        }
+        assert!(wanted_capabilities(&"A".repeat(64)).is_ok());
+        assert!(wanted_capabilities(&"A".repeat(65)).is_err());
+    }
+
+    #[test]
+    fn one_request_names_every_capability() {
+        let body: serde_json::Value = serde_json::from_str(&capabilities_body(
+            "ABC123",
+            "TEAM123456",
+            "com.example.app.TEAM123456",
+            "Example \"App\"",
+            &["INCREASED_MEMORY_LIMIT".into(), "EXTENDED_VIRTUAL_ADDRESSING".into()],
+        ))
+        .unwrap();
+        let data = &body["data"];
+        assert_eq!(data["id"], "ABC123");
+        assert_eq!(data["type"], "bundleIds");
+        let a = &data["attributes"];
+        assert_eq!(a["teamId"], "TEAM123456");
+        assert_eq!(a["seedId"], "TEAM123456");
+        assert_eq!(a["identifier"], "com.example.app.TEAM123456");
+        assert_eq!(a["name"], "Example \"App\"");
+        assert_eq!(a["bundleType"], "bundle");
+        assert_eq!(a["hasExclusiveManagedCapabilities"], false);
+        let entries = data["relationships"]["bundleIdCapabilities"]["data"].as_array().unwrap();
+        let ids: Vec<&str> = entries
+            .iter()
+            .map(|e| e["relationships"]["capability"]["data"]["id"].as_str().unwrap())
+            .collect();
+        assert_eq!(ids, ["INCREASED_MEMORY_LIMIT", "EXTENDED_VIRTUAL_ADDRESSING"]);
+        for e in entries {
+            assert_eq!(e["type"], "bundleIdCapabilities");
+            assert_eq!(e["attributes"]["enabled"], true);
+            assert_eq!(e["attributes"]["settings"], serde_json::json!([]));
+            assert_eq!(e["relationships"]["capability"]["data"]["type"], "capabilities");
+        }
+    }
     use std::time::{Duration, UNIX_EPOCH};
 
     #[test]

@@ -211,8 +211,9 @@ final class EntitlementsManager: ObservableObject {
         }
     }
 
-    /// Ask Apple to enable `ids` on `app`. Each is a separate request, so the
-    /// result is per-capability rather than one pass/fail.
+    /// Ask Apple to enable `ids` on `app`: all in one request, as GetMoreRam
+    /// can send them, and one by one only when Apple refuses them together,
+    /// so the result is still per-capability rather than one pass/fail.
     @MainActor
     func enable(_ ids: [String], on app: AppIdentifier) {
         guard session != nil, !isBusy, !ids.isEmpty else { return }
