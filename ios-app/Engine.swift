@@ -3823,6 +3823,30 @@ final class Engine {
         return (apps, profiles)
     }
 
+    /// Tools › Profiles' Remove: each of `uuids` taken off the device, one at a
+    /// time. Returns how many went, and the first failure's words when any
+    /// didn't, which leaves the rest to go on.
+    @MainActor
+    func removeProvisioningProfiles(_ uuids: [String],
+                                    progress: (Int, Int) -> Void) async throws
+        -> (removed: Int, failure: String?) {
+        try await ensurePairingConnection()
+        var removed = 0
+        var failure: String?
+        for (index, uuid) in uuids.enumerated() {
+            progress(index + 1, uuids.count)
+            do {
+                try await onDeviceQueue { try self.connection.removeProvisioningProfile(uuid: uuid) }
+                removed += 1
+                log("Profiles: removed \(uuid).")
+            } catch {
+                log("Profiles: \(uuid) not removed: \(error.localizedDescription)")
+                if failure == nil { failure = error.localizedDescription }
+            }
+        }
+        return (removed, failure)
+    }
+
     // MARK: Refreshing what's already installed
     //
     // Free provisioning profiles expire after seven days. A refresh re-signs the

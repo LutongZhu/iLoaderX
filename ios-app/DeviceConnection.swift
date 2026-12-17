@@ -1378,6 +1378,21 @@ final class DeviceConnection {
         return out
     }
 
+    /// Removes the provisioning profile with `uuid` from the device (misagent
+    /// Remove), for Tools › Profiles. An app that still opens with it stops
+    /// opening; the page offers only the ones nothing needs.
+    func removeProvisioningProfile(uuid: String) throws {
+        guard let adapter, let handshake else { throw fail("not connected") }
+        var client: OpaquePointer?
+        try check(misagent_connect_rsd(adapter, handshake, &client),
+                  "misagent_connect_rsd failed")
+        guard let client else { throw fail("misagent client was null") }
+        defer { misagent_client_free(client) }
+        try uuid.withCString { id in
+            try check(misagent_remove(client, id), "misagent_remove failed")
+        }
+    }
+
     // MARK: Install (AFC upload to /PublicStaging + installation_proxy)
 
     /// Upload a signed `.app` bundle to /PublicStaging and install it over RSD.

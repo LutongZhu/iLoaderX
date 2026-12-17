@@ -463,6 +463,8 @@ final class SideloadedAppsManager: ObservableObject {
     /// `isWorking`.
     private func performLoad() async throws {
         let inventory = try await engine.sideloadedAppInventory()
+        // Tools › Profiles reads the same answer.
+        ProfilesManager.shared.take(inventory)
         let apps = inventory.apps.compactMap(SideloadedApp.init(plist:))
         // TestFlight apps' profiles would otherwise show as unused.
         let profiles = inventory.profiles.compactMap(ProvisioningProfile.init(data:))
@@ -687,7 +689,7 @@ final class SideloadedAppsManager: ObservableObject {
     }
 
     /// A thrown error as the page should print it.
-    private static func text(for error: Error) -> String {
+    static func text(for error: Error) -> String {
         (error as? LocalizedError)?.errorDescription ?? String(describing: error)
     }
 

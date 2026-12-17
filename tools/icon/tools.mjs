@@ -1,5 +1,6 @@
 // The in-app tool tiles (Apps, Certificates, Downloads, Entitlements,
-// Location, Pairing, Side by Side, JIT, Sources, My apps, custom IPA), redrawn in the iLoader X icon's design:
+// Location, Pairing, Side by Side, JIT, Sources, My apps, custom IPA, Profiles,
+// Devices), redrawn in the iLoader X icon's design:
 // the same light backdrop and garnet Liquid Glass glyph (lift shadow, inner
 // glow, specular rim, sheen) as the app icon, with a dark variant.
 //
@@ -31,6 +32,8 @@ export const TOOL_DEFS = [
   cut("cutCheck", line("M392,520 L476,604 L640,436", "#000", 72)),
   cut("cutArrow", line("M512,470 L512,650 M430,580 L512,662 L594,580", "#000", 60)),
   cut("cutPin", `<circle cx="512" cy="420" r="92" fill="#000"/>`),
+  cut("cutBadge", `<circle cx="676" cy="684" r="176" fill="#000"/>`),
+  cut("cutBadgeCheck", line("M614,688 L660,734 L740,650", "#000", 48)),
   cut("cutBox", line("M232,340 L512,480 L792,340 M512,480 L512,840 M372,270 L652,410", "#000", 36)),
 ].join("");
 
@@ -82,4 +85,20 @@ export const TOOLS = {
   // A package: app sources.
   SourcesLogo: (p) =>
     `<path d="M512,196 L800,340 L800,668 L512,828 L224,668 L224,340 Z" fill="${p}" stroke="${p}" stroke-width="40" stroke-linejoin="round" mask="url(#cutBox)"/>`,
+  // A provisioning profile: a page of lines with a check badge (Tools › Profiles).
+  ProfilesLogo: (p) =>
+    `<g mask="url(#cutBadge)">` +
+    `<path d="M280,232 Q280,184 328,184 H580 L716,320 V780 Q716,828 668,828 H328 Q280,828 280,780 Z" fill="none" stroke="${p}" stroke-width="${W - 8}" stroke-linejoin="round"/>` +
+    line("M372,360 H560 M372,468 H624 M372,576 H520", p, 48) +
+    `</g>` +
+    `<circle cx="676" cy="684" r="132" fill="${p}" mask="url(#cutBadgeCheck)"/>`,
+  // Two phones under a Wi-Fi arc: other iPhones on the same network (Tools › Devices).
+  DevicesLogo: (p) =>
+    rrect(214, 388, 256, 452, 60, `fill="none" stroke="${p}" stroke-width="${W - 12}"`) +
+    rrect(554, 388, 256, 452, 60, `fill="none" stroke="${p}" stroke-width="${W - 12}"`) +
+    rrect(302, 752, 80, 24, 12, `fill="${p}"`) +
+    rrect(642, 752, 80, 24, 12, `fill="${p}"`) +
+    line("M432,268 Q512,212 592,268", p, 48) +
+    line("M352,200 Q512,92 672,200", p, 48) +
+    `<circle cx="512" cy="326" r="30" fill="${p}"/>`,
 };

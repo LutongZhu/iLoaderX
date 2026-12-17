@@ -27,6 +27,7 @@ enum IconStyle: String, CaseIterable, Identifiable {
     private static let sibootArt: Set<String> = [
         "AppsLogo", "MyAppsLogo", "CertsLogo", "DownloadsLogo", "EntitlementsLogo", "JITLogo",
         "LocationLogo", "PairingLogo", "SideBySideLogo", "SourcesLogo", "CustomIPALogo",
+        "ProfilesLogo", "DevicesLogo",
     ]
 
     /// The asset to draw for `name` in this look.

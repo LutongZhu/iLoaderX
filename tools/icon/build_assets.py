@@ -123,7 +123,7 @@ appiconset("AppIcon-iOS6", "ios6-light.png", "ios6-dark.png", "ios6-tinted.png")
 imageset("AppLogo", "glass-light.png", "glass-dark.png", LOGO_DARK_BG)
 imageset("IconPreviewIOS6", "ios6-light.png", "ios6-dark.png")
 for tool in ("AppsLogo", "CertsLogo", "DownloadsLogo", "EntitlementsLogo", "LocationLogo", "PairingLogo", "SideBySideLogo",
-             "JITLogo", "SourcesLogo", "MyAppsLogo", "CustomIPALogo"):
+             "JITLogo", "SourcesLogo", "MyAppsLogo", "CustomIPALogo", "ProfilesLogo", "DevicesLogo"):
     imageset(tool, f"tool-{tool}-light.png", f"tool-{tool}-dark.png")
 (root / "docs").mkdir(exist_ok=True)
 tile("glass-light.png", 512, (255, 255, 255)).save(root / "docs" / "icon.png", optimize=True)
@@ -145,10 +145,10 @@ def single_imageset(name, image):
 
 
 # siboot X's look (Settings › Icons): SideInstaller's art turned garnet, and
-# the two tiles it never drew, from siboot.mjs.
+# the tiles it never drew, from siboot.mjs.
 art = Path(__file__).resolve().parent / "siboot-art"
 for png in sorted(art.glob("*Logo.png")):
     single_imageset(f"{png.stem}-Siboot", Image.open(png))
-for tool in ("MyAppsLogo", "CustomIPALogo"):
+for tool in ("MyAppsLogo", "CustomIPALogo", "ProfilesLogo", "DevicesLogo"):
     single_imageset(f"{tool}-Siboot", Image.open(src / f"siboot-{tool}.png"))
 
