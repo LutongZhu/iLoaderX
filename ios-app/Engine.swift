@@ -3582,8 +3582,12 @@ final class Engine {
         }
         lastError = nil
         switch link {
-        case .install(let url):
-            installLinkedIPA(url)
+        case let .install(url, liveContainer):
+            if liveContainer {
+                installInLiveContainer(url)
+            } else {
+                installLinkedIPA(url)
+            }
         case .pairingFile(let file):
             do {
                 try adoptPairingFile(file.data, kind: file.kind, name: file.displayName)

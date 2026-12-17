@@ -4,8 +4,10 @@ import Foundation
 /// Nothing acts on one until the user says yes to its popup.
 enum DeepLink: Hashable {
     /// `iloaderx://install?url=<link to an .ipa>`: download that IPA as the
-    /// custom build, then install it.
-    case install(URL)
+    /// custom build, then install it. With `&lc=1` it goes to LiveContainer on
+    /// this iPhone instead, which downloads it and installs it inside itself
+    /// (as `sibootx install --lc` does).
+    case install(URL, liveContainer: Bool = false)
     /// `iloaderx://pairingFile?data=<base64 plist>`: a pairing file to
     /// import. SideStore sends one back when asked with
     /// `sidestore://pairing?urlname=iloaderx`.
@@ -58,7 +60,8 @@ enum DeepLink: Hashable {
             guard let raw = query["url"], let link = Engine.downloadLink(raw) else {
                 return .invalid(L("That install link has no .ipa in it. It needs ?url= followed by the https:// address the .ipa downloads from."))
             }
-            return .link(.install(link))
+            let lc = query["lc"]?.lowercased() ?? ""
+            return .link(.install(link, liveContainer: ["1", "true", "yes", "on"].contains(lc)))
 
         case "pairingfile":
             guard let raw = query["data"], let data = decodeBase64(raw),
@@ -103,8 +106,8 @@ enum DeepLink: Hashable {
     /// One line for the log, without the pairing file's contents.
     var logDescription: String {
         switch self {
-        case .install(let url):
-            return "install \(url.absoluteString)"
+        case let .install(url, liveContainer):
+            return "install \(url.absoluteString)\(liveContainer ? " in LiveContainer" : "")"
         case .pairingFile(let file):
             let records = [file.kind.hasLockdown ? "lockdown" : nil,
                            file.kind.hasRemotePairing ? "remote-pairing" : nil]

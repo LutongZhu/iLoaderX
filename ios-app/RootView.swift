@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Tab container (Install, My apps, Tools, About). Each page draws its own
 /// `AppBackground`, since `TabView` would hide a shared one. Also hosts the
@@ -180,6 +181,15 @@ struct RootView: View {
             case .team(let question):   TeamSheet(question: question)
             case nil:                   EmptyView()
             }
+        }
+        // The Pair in Settings popup's Import pairing file, here so it
+        // outlives the popup, which goes as the pairing stops.
+        .sheet(isPresented: $pairingManager.pickingPairingFile) {
+            FileImporterRepresentableView(allowedContentTypes: UTType.pairingFileTypes) { urls in
+                guard let url = urls.first else { return }   // empty means cancelled
+                pairingManager.importFile(from: url)
+            }
+            .ignoresSafeArea()
         }
         .onChange(of: signInSheet) { _, sheet in
             if let sheet { shownSignInSheet = sheet }

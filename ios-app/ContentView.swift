@@ -1285,8 +1285,9 @@ struct InstallPopup: View {
     @ViewBuilder
     private func linkPopup(_ link: DeepLink) -> some View {
         switch link {
-        case .install(let url):
-            PopupCard(title: L("Install from a link?"), systemImage: "link",
+        case let .install(url, liveContainer):
+            PopupCard(title: liveContainer ? L("Install in LiveContainer?") : L("Install from a link?"),
+                      systemImage: "link",
                       tint: Theme.accent, onClose: close) {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -1301,11 +1302,14 @@ struct InstallPopup: View {
                             .truncationMode(.middle)
                             .textSelection(.enabled)
                     }
-                    Text(installLinkMessage)
+                    Text(liveContainer
+                         ? L("LiveContainer on this iPhone will download this .ipa and install it inside itself, without signing it with your Apple ID. Only go ahead if you trust where the link came from.")
+                         : installLinkMessage)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    linkButtons(L("Download and install"), systemImage: "arrow.down.app")
+                    linkButtons(liveContainer ? L("Open in LiveContainer") : L("Download and install"),
+                                systemImage: liveContainer ? "shippingbox" : "arrow.down.app")
                 }
             }
         case .pairingFile(let file):

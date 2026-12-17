@@ -379,7 +379,19 @@ struct PairingPopup: View {
                       systemImage: "gearshape",
                       tint: Theme.accent,
                       onClose: close) {
-                NumberedSteps(steps: Guides.pairing.steps)
+                VStack(alignment: .leading, spacing: 14) {
+                    NumberedSteps(steps: Guides.pairing.steps)
+                    Text(L("No “Pair with iLoader X” after a minute? Import a pairing file instead, made by LL Pair: Developer Mode, SideStore, StikDebug or a computer."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { manager.importInstead() } label: {
+                        Label(L("Import pairing file"), systemImage: "square.and.arrow.down")
+                            .font(.subheadline.weight(.medium))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(SecondaryButtonStyle(), sound: .tap)
+                }
             }
         case .error(let message):
             PopupCard(title: L("Something went wrong"),

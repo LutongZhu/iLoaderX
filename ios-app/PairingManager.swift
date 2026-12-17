@@ -32,6 +32,9 @@ final class PairingManager: ObservableObject {
     @Published private(set) var hasScanned = false
     @Published var lastError: String?
     @Published var lastSuccess: String?
+    /// True while the file picker for a pairing file made elsewhere is up,
+    /// asked for from the Pair in Settings popup (as siboot X offers it).
+    @Published var pickingPairingFile = false
 
     private var engine: Engine { Engine.shared }
 
@@ -109,6 +112,17 @@ final class PairingManager: ObservableObject {
             didAutoScan = false
             lastSuccess = L("Pairing file ready. You can export it or install it into an app below.")
         }
+    }
+
+    /// The Pair in Settings popup's Import pairing file: the pairing waiting
+    /// on Settings stops, and a file made elsewhere (LL Pair: Developer Mode,
+    /// SideStore, StikDebug, a computer) is picked instead.
+    func importInstead() {
+        if isGenerating {
+            PairingController.shared.softCancel()
+            engine.pairingPIN = nil
+        }
+        pickingPairingFile = true
     }
 
     /// Generates the pairing file for another page that can't go on without

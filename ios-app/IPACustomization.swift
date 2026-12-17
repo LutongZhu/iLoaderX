@@ -491,7 +491,13 @@ enum IPACustomizer {
             done.append(label)
         }
         if let style = c.appearance.plistValue { set("UIUserInterfaceStyle", style, "appearance → \(style)") }
-        if let minimum = c.minimumOS { set("MinimumOSVersion", minimum, "minimum iOS → \(minimum)") }
+        if let minimum = c.minimumOS {
+            set("MinimumOSVersion", minimum, "minimum iOS → \(minimum)")
+            // An extension that asks for more keeps the whole app off an older
+            // iOS: installd refuses it there (as siboot X lowers them too).
+            let lowered = try lowerNestedMinimumOS(in: app, to: minimum)
+            if lowered > 0 { done.append("minimum iOS → \(minimum) in \(lowered) extension\(lowered == 1 ? "" : "s")") }
+        }
         if c.filesAppAccess {
             info["LSSupportsOpeningDocumentsInPlace"] = true
             set("UIFileSharingEnabled", true, "shown in Files")
@@ -528,6 +534,38 @@ enum IPACustomizer {
         let out = try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
         try out.write(to: plistURL, options: .atomic)
         return done
+    }
+
+    /// Lowers `MinimumOSVersion` to `minimum` in every nested app and
+    /// extension that asks for a later iOS. Returns how many changed.
+    private static func lowerNestedMinimumOS(in app: URL, to minimum: String) throws -> Int {
+        var count = 0
+        let walker = FileManager.default.enumerator(at: app, includingPropertiesForKeys: nil)
+        while let url = walker?.nextObject() as? URL {
+            guard url.pathExtension == "appex" || url.pathExtension == "app" else { continue }
+            let plistURL = url.appendingPathComponent("Info.plist")
+            guard let data = try? Data(contentsOf: plistURL),
+                  var info = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
+                  let theirs = info["MinimumOSVersion"] as? String,
+                  isVersion(theirs, laterThan: minimum) else { continue }
+            info["MinimumOSVersion"] = minimum
+            let out = try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+            try out.write(to: plistURL, options: .atomic)
+            count += 1
+        }
+        return count
+    }
+
+    /// True when `a` ("17.4") is a later version than `b` ("15"), number by
+    /// number, a missing one counting as 0.
+    static func isVersion(_ a: String, laterThan b: String) -> Bool {
+        let x = a.split(separator: ".").map { Int($0.trimmingCharacters(in: .whitespaces)) ?? 0 }
+        let y = b.split(separator: ".").map { Int($0.trimmingCharacters(in: .whitespaces)) ?? 0 }
+        for i in 0..<max(x.count, y.count) {
+            let p = i < x.count ? x[i] : 0, q = i < y.count ? y[i] : 0
+            if p != q { return p > q }
+        }
+        return false
     }
 
     /// Moves every nested app and extension from under `oldID` to `newID`,
