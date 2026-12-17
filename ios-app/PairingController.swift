@@ -60,6 +60,9 @@ final class PairingController {
     }
 
     private var netService: NetService?
+    /// The same announcement sent straight to another iPhone's address
+    /// (Tools › Devices), for a Wi-Fi that drops multicast.
+    private var announcer: UnicastAnnouncer?
     private let localNetwork = LocalNetworkAuthorization()
     private let keepAlive = KeepAlive()
     /// Shows this iPhone's pairing code over Settings: the Live Activity, or a
@@ -139,6 +142,9 @@ final class PairingController {
         let identifier: String
         /// Side by Side's PIN display; nil when pairing this iPhone.
         let peerPIN: (@MainActor (String) -> Void)?
+        /// Another iPhone's address the announcement also goes to, straight
+        /// (`UnicastAnnouncer`); nil for the Bonjour advertisement alone.
+        let target: String?
         /// Resolved when the run ends, or when it's cancelled; nil for `start()`.
         var continuation: CheckedContinuation<PairedDevice, Error>?
         /// Set by `cancel(_:)`, so the run stops advertising and its end isn't
@@ -152,13 +158,14 @@ final class PairingController {
         var isThisDevice: Bool { peerPIN == nil }
 
         init(name: String, outPath: String, altIRK: String, identifier: String,
-             peerPIN: (@MainActor (String) -> Void)?,
+             peerPIN: (@MainActor (String) -> Void)?, target: String? = nil,
              continuation: CheckedContinuation<PairedDevice, Error>?) {
             self.name = name
             self.outPath = outPath
             self.altIRK = altIRK
             self.identifier = identifier
             self.peerPIN = peerPIN
+            self.target = target
             self.continuation = continuation
         }
 
@@ -215,13 +222,14 @@ final class PairingController {
     /// (SideStore) gets one of its own, so a later pairing can't replace it.
     func pairPeer(outPath: String,
                   identifier: String? = nil,
+                  target: String? = nil,
                   onPIN: @escaping @MainActor (String) -> Void) async throws -> PairedDevice {
         if running { throw PairingError.busy }
         return try await withCheckedThrowingContinuation { cont in
             // No stored altIRK: a fresh one each run, as StikPair does.
             begin(HostRun(name: Self.peerHostName, outPath: outPath, altIRK: "",
                           identifier: identifier ?? Self.peerHostIdentifier,
-                          peerPIN: onPIN, continuation: cont))
+                          peerPIN: onPIN, target: target, continuation: cont))
         }
     }
 
@@ -441,6 +449,9 @@ final class PairingController {
         service.setTXTRecord(NetService.data(fromTXTRecord: txt))
         service.publish()
         netService = service
+        if let target = run.target {
+            announceStraight(to: target, serviceID: serviceID, port: port, txt: txt)
+        }
         if run.isThisDevice {
             engine.pairingStatus = L("advertising — open Settings › Privacy & Security › Developer Mode")
         }
@@ -460,9 +471,32 @@ final class PairingController {
         overSettings.show(code: pin)
     }
 
+    /// Sends the announcement straight to `target` too (siboot X's
+    /// `uni-target` way): its host is named after the service, its A record
+    /// is this iPhone's Wi-Fi address.
+    private func announceStraight(to target: String, serviceID: String, port: Int32, txt: [String: Data]) {
+        let label = "iloaderx-" + String(serviceID.lowercased().filter(\.isHexDigit).prefix(8))
+        guard let own = NetworkStatus.wifiAddress(), let port = UInt16(exactly: port),
+              let announcer = UnicastAnnouncer(target: target, instance: serviceID, host: [label, "local"],
+                                               ownIPv4: own, port: port,
+                                               txt: txt.mapValues { String(decoding: $0, as: UTF8.self) })
+        else {
+            engine.log("RPPairing: can't also announce it straight to \(target): no Wi-Fi address here.")
+            return
+        }
+        engine.log("RPPairing: also announcing it straight to \(target), port 5353 (host \(label).local at \(own)).")
+        announcer.start()
+        self.announcer = announcer
+    }
+
     private func stopAdvertising() {
         netService?.stop()
         netService = nil
+        if let announcer {
+            let result = announcer.stop()
+            engine.log("RPPairing: \(result.sent) announcement(s) sent straight to the other iPhone\(result.error == 0 ? "" : " (the last send failed: errno \(result.error))").")
+            self.announcer = nil
+        }
     }
 }
 

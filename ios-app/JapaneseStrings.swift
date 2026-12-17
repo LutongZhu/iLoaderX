@@ -1770,8 +1770,6 @@ let japaneseStrings: [String: String] = [
     "Its address": "アドレス",
     "Its pairing is gone: the next install pairs it again from its Settings.":
         "ペアリングがありません：次回のインストール時に、そのiPhoneの「設定」から再度ペアリングします。",
-    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
-        "JITはこのiPhoneでのみ動作しますが、「ツール › デバイス」で %@ が選択されています。そこで「このiPhone」を選択してから、もう一度お試しください。",
     "Join Wi-Fi": "Wi-Fiに接続",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "まずWi-Fiに接続してください：ほかのiPhoneは、このiPhoneが接続しているWi-Fi上で探します。",
@@ -1870,4 +1868,16 @@ let japaneseStrings: [String: String] = [
     "“%@” goes from the iPhone. Nothing on it opens with this profile.": "「%@」をiPhoneから削除します。このプロファイルで起動するものはありません。",
     "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
         "「%@」はこのWi-Fiのアドレスではありません。192.168.1.20 のように、ドットで区切った4つの数字です：もう一方のiPhoneで「設定」›「Wi-Fi」› ⓘ。",
+
+    // MARK: - Tools › Devices: JIT on another iPhone, pairing at an address
+
+    "Connecting to %@'s debugger": "%@ のデバッガに接続中",
+    "No app on %@ is signed for development, which a debugger needs. Install the app with iLoader X, which signs apps that way, then load the apps again.":
+        "%@ には開発用に署名されたアプリがありません。デバッガにはそれが必要です。アプリをそのように署名するiLoader Xでインストールしてから、アプリをもう一度読み込んでください。",
+    "Pair": "ペアリング",
+    "Pair at an address": "アドレスでペアリング",
+    "The iPhone at %@ isn't %@: the pairing service there is another iPhone's. Check the address on %@: Settings › Wi-Fi › ⓘ.":
+        "%@ のiPhoneは %@ ではありません：そこにあるペアリングサービスは別のiPhoneのものです。%@ でアドレスを確認してください：「設定」›「Wi-Fi」› ⓘ。",
+    "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
+        "このWi-Fiでのもう一方のiPhoneのアドレスです。そのiPhoneの「設定」›「Wi-Fi」› ⓘ にあります。自動で見つからないWi-Fiでは、iLoader Xがそのアドレスに直接送信して、そのiPhoneの「設定」›「プライバシーとセキュリティ」›「デベロッパモード」に表示されます。",
 ]

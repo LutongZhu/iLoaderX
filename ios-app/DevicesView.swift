@@ -124,8 +124,10 @@ final class DevicesManager: ObservableObject {
 
     // MARK: Pairing another iPhone
 
-    /// Pair another iPhone from its Settings, and select it.
-    func pairAnother() {
+    /// Pair another iPhone from its Settings, and select it. With `address`
+    /// (typed: a Wi-Fi that drops multicast), “Pair with iLoader X” is also
+    /// announced straight to it, as siboot X pairs at an address.
+    func pairAnother(at typed: String? = nil) {
         guard !isWorking, !isPairing else { return }
         if let reason = busyReason() {
             lastError = ErrorHelp.explained(reason)
@@ -133,7 +135,18 @@ final class DevicesManager: ObservableObject {
         }
         lastError = nil
         lastSuccess = nil
-        engine.log("=== Devices: pairing another iPhone ===")
+        let address = typed?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let address {
+            guard DeviceTargets.validIPv4(address) else {
+                lastError = L("“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.", address)
+                return
+            }
+            guard !NetworkStatus.isOwnAddress(address) else {
+                lastError = L("%@ is this iPhone's own address. Type the other iPhone's: on it, Settings › Wi-Fi › ⓘ.", address)
+                return
+            }
+        }
+        engine.log("=== Devices: pairing another iPhone\(address.map { " at \($0)" } ?? "") ===")
         Task {
             do {
                 engine.refreshNetworkStatus()
@@ -141,7 +154,7 @@ final class DevicesManager: ObservableObject {
                     throw EngineError.message(L("Join Wi-Fi first: the other iPhone pairs over the Wi-Fi both are on."))
                 }
                 await ensureLocalNetwork()
-                let device = try await pairPeer(expecting: nil) { _ in }
+                let device = try await pairPeer(expecting: nil, at: address) { _ in }
                 try targets.select(device.udid)
                 applySelection()
                 lastSuccess = L("Paired with %@. It's selected: the Install tab, My apps and the Tools work on it now.", device.title)
@@ -164,8 +177,11 @@ final class DevicesManager: ObservableObject {
     /// folder, the address it connected from, its name, model and identifier.
     /// `expecting` is the iPhone that has to pair (paired again by the Install
     /// tab), nil for any. `onPIN` shows the code elsewhere too.
-    func pairPeer(expecting: OtherDevice?,
+    func pairPeer(expecting: OtherDevice?, at address: String? = nil,
                   onPIN: @escaping @MainActor (String) -> Void) async throws -> OtherDevice {
+        // Where “Pair with iLoader X” is also announced straight: the address
+        // typed, else the one the iPhone paired again was last at.
+        let target = address ?? expecting.map(\.ip).flatMap { DeviceTargets.validIPv4($0) ? $0 : nil }
         isPairing = true
         pin = nil
         defer {
@@ -183,7 +199,8 @@ final class DevicesManager: ObservableObject {
             // iPhone, and pairing again under the same one would replace it.
             paired = try await withTaskCancellationHandler {
                 try await PairingController.shared.pairPeer(outPath: pending.path,
-                                                            identifier: UUID().uuidString.lowercased()) { [weak self] code in
+                                                            identifier: UUID().uuidString.lowercased(),
+                                                            target: target) { [weak self] code in
                     self?.pin = code
                     onPIN(code)
                 }
@@ -256,7 +273,13 @@ final class DevicesManager: ObservableObject {
                 return
             }
             await ensureLocalNetwork()
-            let adverts = await Task.detached { NetworkStatus.remotePairingAdverts() }.value
+            // The whole Wi-Fi, and each listed iPhone's last address asked
+            // directly at the same time (as siboot X looks), which gets
+            // through a Wi-Fi that drops multicast.
+            let known = targets.listed().map(\.ip).filter(DeviceTargets.validIPv4)
+            async let browsed = Task.detached { NetworkStatus.remotePairingAdverts() }.value
+            async let asked = Task.detached { UnicastMDNS.remotePairingAdverts(at: known, wait: 2) }.value
+            let adverts = await asked + browsed
             let sorted = DeviceTargets.sort(adverts, known: targets.listed(),
                                             ownAddresses: NetworkStatus.ownAddresses())
             var found: [String: DeviceTargets.Advert] = [:]
@@ -288,8 +311,10 @@ final class DevicesManager: ObservableObject {
 
     // MARK: A typed address
 
-    /// Keeps `typed` as `udid`'s address, once something answers there
-    /// (its remote pairing service, on the usual port).
+    /// Keeps `typed` as `udid`'s address. It's asked directly which pairing
+    /// service it has: `udid`'s own (by the identifier its pairing gave) is
+    /// kept with its port; another iPhone's is refused; with no answer, the
+    /// usual port is knocked at and the address kept either way.
     func setAddress(_ typed: String, for udid: String) {
         let ip = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         lastError = nil
@@ -311,19 +336,35 @@ final class DevicesManager: ObservableObject {
                 isWorking = false
             }
             await ensureLocalNetwork()
-            let port = DeviceConnectionPorts.rsd
-            let reach = await Task.detached { NetworkStatus.probeConnect(host: ip, port: port, timeout: 3000) }.value
-            engine.log("Devices: \(ip), port \(port): \(reach).")
+            // Asked directly which pairing service answers there (as siboot X
+            // does for an address typed): whose it is, and on which port.
+            let adverts = await Task.detached { UnicastMDNS.remotePairingAdverts(at: [ip]) }.value
+            engine.log("Devices: \(ip) answers with \(adverts.isEmpty ? "no pairing service" : adverts.map { "\($0.identifier.isEmpty ? "?" : $0.identifier) on \($0.port)" }.joined(separator: ", ")).")
+            let device = targets.find(udid)
+            let name = device?.title ?? ip
+            let mine = device.flatMap { DeviceTargets.advert(for: $0, in: adverts) }
+            if mine == nil, let device, !device.identifier.isEmpty, !adverts.isEmpty,
+               adverts.allSatisfy({ !$0.identifier.isEmpty }) {
+                // Another iPhone's service answers there: not kept.
+                lastError = L("The iPhone at %@ isn't %@: the pairing service there is another iPhone's. Check the address on %@: Settings › Wi-Fi › ⓘ.", ip, name, name)
+                return
+            }
+            var answered = mine != nil
+            if !answered {
+                let port = DeviceConnectionPorts.rsd
+                let reach = await Task.detached { NetworkStatus.probeConnect(host: ip, port: port, timeout: 3000) }.value
+                engine.log("Devices: \(ip), port \(port): \(reach).")
+                answered = reach.answered
+            }
             do {
-                try targets.noteIP(udid, ip: ip, how: .typed)
+                try targets.noteIP(udid, ip: ip, how: .typed, port: mine?.port)
             } catch {
                 lastError = Self.text(for: error)
                 return
             }
             reload()
             engine.refreshOtherDevice()
-            let name = targets.find(udid)?.title ?? ip
-            if reach.answered {
+            if answered {
                 lastSuccess = L("%@ is at %@ now.", name, ip)
             } else {
                 lastError = L("Nothing answers at %@ right now. iLoader X keeps it as %@'s address, and looks for it on this Wi-Fi when it doesn't answer.", ip, name)
@@ -375,6 +416,8 @@ struct DevicesView: View {
     @State private var addressFor: OtherDevice?
     @State private var typedAddress = ""
     @State private var forgetting: OtherDevice?
+    @State private var pairingAtAddress = false
+    @State private var pairAddress = ""
 
     var body: some View {
         ScrollView {
@@ -414,6 +457,16 @@ struct DevicesView: View {
             if let device = addressFor {
                 Text(L("Where iLoader X reaches %@ on this Wi-Fi. It's in Settings › Wi-Fi › ⓘ on it. iLoader X finds it again by itself when it changes, while both are on the same Wi-Fi.", device.title))
             }
+        }
+        .alert(L("Pair at an address"), isPresented: $pairingAtAddress) {
+            TextField("192.168.1.20", text: $pairAddress)
+                .keyboardType(.decimalPad)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            Button(L("Pair")) { manager.pairAnother(at: pairAddress) }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: {
+            Text(L("The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself."))
         }
         .alert(L("Forget this iPhone?"),
                isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } })) {
@@ -697,6 +750,19 @@ struct DevicesView: View {
                 }
             }
             .buttonStyle(PrimaryButtonStyle())
+            .disabled(manager.isPairing || manager.isWorking || engine.isRunning)
+            Button {
+                pairAddress = ""
+                pairingAtAddress = true
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "number")
+                    Text(L("Pair at an address"))
+                }
+                .font(.subheadline.weight(.medium))
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(SecondaryButtonStyle(), sound: .tap)
             .disabled(manager.isPairing || manager.isWorking || engine.isRunning)
             Button {
                 manager.lookAround()

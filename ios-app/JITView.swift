@@ -29,12 +29,16 @@ struct JITView: View {
         .toolbar { settingsToolbarItem(isPresented: $showSettings) }
         .sheet(isPresented: $showSettings) { SettingsView() }
         .onAppear { manager.autoLoad() }
+        // Tools › Devices picked another iPhone: its apps, not the last one's.
+        .onChange(of: Engine.shared.otherDevice?.udid) { manager.autoLoad() }
     }
 
     // MARK: Header
 
     private var header: some View {
-        BrandHeader(icon: "bolt", image: "JITLogo", title: L("JIT")) {
+        // Another iPhone selected in Tools › Devices is the one JIT is for.
+        BrandHeader(icon: "bolt", image: "JITLogo", title: L("JIT"),
+                    subtitle: Engine.shared.otherDevice.map { L("On %@", $0.title) }) {
             if let status = manager.status, status.phase == .attached {
                 StatusDot(text: L("JIT on for %@", status.app.name), color: Theme.positive)
                     .transition(.opacity)
@@ -88,7 +92,12 @@ struct JITView: View {
 
     private func phaseText(_ status: JITManager.Status) -> String {
         switch status.phase {
-        case .connecting: L("Connecting to this iPhone's debugger")
+        case .connecting:
+            if let other = Engine.shared.otherDevice {
+                L("Connecting to %@'s debugger", other.title)
+            } else {
+                L("Connecting to this iPhone's debugger")
+            }
         case .launching: L("Opening %@", status.app.name)
         case .attaching: L("Attaching the debugger")
         case .attached, .ended:
@@ -159,7 +168,7 @@ struct JITView: View {
     /// the menu to change it. Elsewhere every app is attached and let go.
     @ViewBuilder
     private func modeMenu(_ app: JITApp) -> some View {
-        if JITDevice.preparesRegions {
+        if JITDevice.selectedPreparesRegions {
             modePicker(app)
         } else {
             HStack(spacing: 4) {
@@ -233,7 +242,9 @@ struct JITView: View {
                     .foregroundStyle(Theme.muted)
                 Text(L("No apps can use JIT"))
                     .font(.headline)
-                Text(L("No app on this iPhone is signed for development, which a debugger needs. Install the app with SideStore or iLoader X, which sign apps that way, then load the apps again."))
+                Text(Engine.shared.otherDevice.map {
+                    L("No app on %@ is signed for development, which a debugger needs. Install the app with iLoader X, which signs apps that way, then load the apps again.", $0.title)
+                } ?? L("No app on this iPhone is signed for development, which a debugger needs. Install the app with SideStore or iLoader X, which sign apps that way, then load the apps again."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

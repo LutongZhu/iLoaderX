@@ -1771,8 +1771,6 @@ let koreanStrings: [String: String] = [
     "Its address": "주소",
     "Its pairing is gone: the next install pairs it again from its Settings.":
         "페어링이 없습니다: 다음 설치 때 그 기기의 설정에서 다시 페어링합니다.",
-    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
-        "JIT는 이 iPhone에서만 작동하는데, 도구 › 기기에서 %@이(가) 선택되어 있습니다. 거기에서 이 iPhone을 선택한 다음 다시 시도하세요.",
     "Join Wi-Fi": "Wi-Fi에 연결",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "먼저 Wi-Fi에 연결하세요: 다른 iPhone은 이 iPhone이 연결된 Wi-Fi에서 찾습니다.",
@@ -1872,4 +1870,16 @@ let koreanStrings: [String: String] = [
         "iPhone에서 “%@”이(가) 삭제됩니다. 이 프로파일로 실행되는 항목은 없습니다.",
     "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
         "“%@”은(는) 이 Wi-Fi의 주소가 아닙니다. 192.168.1.20처럼 점으로 구분된 네 개의 숫자입니다: 다른 iPhone에서 설정 › Wi-Fi › ⓘ.",
+
+    // MARK: - Tools › Devices: JIT on another iPhone, pairing at an address
+
+    "Connecting to %@'s debugger": "%@의 디버거에 연결하는 중",
+    "No app on %@ is signed for development, which a debugger needs. Install the app with iLoader X, which signs apps that way, then load the apps again.":
+        "%@에 개발용으로 서명된 앱이 없습니다. 디버거에는 이 서명이 필요합니다. 앱을 그렇게 서명하는 iLoader X로 앱을 설치한 다음 앱을 다시 불러오세요.",
+    "Pair": "페어링",
+    "Pair at an address": "주소로 페어링",
+    "The iPhone at %@ isn't %@: the pairing service there is another iPhone's. Check the address on %@: Settings › Wi-Fi › ⓘ.":
+        "%@의 iPhone은 %@이(가) 아닙니다: 그곳의 페어링 서비스는 다른 iPhone의 것입니다. %@에서 주소를 확인하세요: 설정 › Wi-Fi › ⓘ.",
+    "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
+        "이 Wi-Fi에서 다른 iPhone의 주소로, 그 기기의 설정 › Wi-Fi › ⓘ에 있습니다. 자동으로 찾지 못하는 Wi-Fi에서는 iLoader X가 이 주소로 직접 보내, 그 iPhone의 설정 › 개인정보 보호 및 보안 › 개발자 모드에 나타납니다.",
 ]

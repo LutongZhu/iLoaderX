@@ -468,9 +468,12 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   (`Application Support/Devices/<UDID>/pairing.plist`, the list in `devices.json`); when its address
   changes iLoader X finds it again on the Wi-Fi by the identifier it paired with
   (`_remotepairing._tcp`, TXT `identifier`), or you type it (Settings › Wi-Fi › ⓘ on it). My apps
-  and its days left are kept per iPhone. JIT stays on this iPhone; lockdown pairing is never made
-  for another iPhone (`ios-app/DevicesView.swift`, `DeviceTargets.swift`,
-  `InstalledAppsLedger.swift`).
+  and its days left are kept per iPhone. JIT works on the selected iPhone too, judged by its own
+  model and iOS. On a Wi-Fi that drops multicast, **Pair at an address** sends “Pair with
+  iLoader X” straight to the other iPhone's address, and a typed or last known address is asked
+  directly which pairing service it has (whose, and on which port), as siboot X does. Lockdown
+  pairing is never made for another iPhone (`ios-app/DevicesView.swift`, `DeviceTargets.swift`,
+  `UnicastMDNS.swift`, `InstalledAppsLedger.swift`).
 - **Tools › Profiles** (branch `xtools`): every provisioning profile on the iPhone with the apps it
   covers; Remove the unneeded takes away the expired ones, those no app uses and those a newer one
   replaced, and each app keeps the profile it opens with (`ios-app/ProfilesView.swift`,

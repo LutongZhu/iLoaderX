@@ -1753,8 +1753,6 @@ let chineseStrings: [String: String] = [
     "Installed by iLoader X": "由 iLoader X 安装",
     "Its address": "它的地址",
     "Its pairing is gone: the next install pairs it again from its Settings.": "它的配对已不存在：下次安装时会从它的设置中重新配对。",
-    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
-        "JIT 仅适用于这台 iPhone，而“工具 › 设备”中选择的是 %@。请在那里选择“这台 iPhone”，然后重试。",
     "Join Wi-Fi": "连接 Wi-Fi",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "请先连接 Wi-Fi：会在这台 iPhone 所连的 Wi-Fi 上查找其他 iPhone。",
@@ -1851,4 +1849,16 @@ let chineseStrings: [String: String] = [
     "“%@” goes from the iPhone. Nothing on it opens with this profile.": "将从 iPhone 上移除“%@”。上面没有任何内容使用此描述文件打开。",
     "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
         "“%@”不是此 Wi-Fi 上的地址。地址是用点分隔的四个数字，例如 192.168.1.20：在另一台 iPhone 上，设置 › Wi-Fi › ⓘ。",
+
+    // MARK: - Tools › Devices: JIT on another iPhone, pairing at an address
+
+    "Connecting to %@'s debugger": "正在连接 %@ 的调试器",
+    "No app on %@ is signed for development, which a debugger needs. Install the app with iLoader X, which signs apps that way, then load the apps again.":
+        "%@ 上没有为开发签名的应用，而调试器需要这种签名。请用 iLoader X 安装该应用（它会这样签名），然后重新载入应用。",
+    "Pair": "配对",
+    "Pair at an address": "按地址配对",
+    "The iPhone at %@ isn't %@: the pairing service there is another iPhone's. Check the address on %@: Settings › Wi-Fi › ⓘ.":
+        "%@ 上的 iPhone 不是 %@：那里的配对服务属于另一台 iPhone。请在 %@ 上核对地址：设置 › Wi-Fi › ⓘ。",
+    "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
+        "另一台 iPhone 在此 Wi-Fi 上的地址，可在那台设备的设置 › Wi-Fi › ⓘ 中找到。在无法自动找到的 Wi-Fi 上，iLoader X 会直接发送到该地址，从而出现在那台 iPhone 的设置 › 隐私与安全性 › 开发者模式中。",
 ]

@@ -88,6 +88,16 @@ enum JITDevice {
         return preparesRegions(model: model, osMajorVersion: major)
     }
 
+    /// Whether the iPhone JIT is for needs JIT memory prepared: this one, or
+    /// the other one selected in Tools › Devices, by the model and iOS its
+    /// connection told (siboot X judges the iPhone it reaches the same way).
+    /// An iOS not known yet counts as 27, where nearly every chip needs it.
+    static var selectedPreparesRegions: Bool {
+        guard let other = Engine.shared.otherDevice else { return preparesRegions }
+        let fresh = DeviceTargets.shared.find(other.udid) ?? other
+        return preparesRegions(model: fresh.model, osMajorVersion: fresh.osMajorVersion ?? 27)
+    }
+
     /// `preparesRegions` for a hardware model, e.g. "iPhone17,1", on an iOS
     /// major version.
     static func preparesRegions(model: String, osMajorVersion: Int) -> Bool {
@@ -104,6 +114,30 @@ enum JITDevice {
         // iPhone14,x and iPad14,x are the first with A15 and M2.
         case "iPhone", "iPad": return major >= 14
         default: return false
+        }
+    }
+}
+
+// MARK: - Where a session connects
+
+/// Where a JIT session and LiveContainer's multitask watcher connect: this
+/// iPhone through Loopback, or the other iPhone selected in Tools › Devices
+/// over Wi-Fi, at the address and port its connection has just found, and
+/// never by minting a lockdown record (that would be this iPhone's).
+struct JITTarget: Sendable {
+    let deviceIP: String
+    let pairingFilePath: String
+    /// The other iPhone's remote pairing port when it isn't the usual 49152.
+    let remotePort: UInt16?
+    /// The other iPhone's name; nil for this iPhone.
+    let otherDevice: String?
+
+    func connect(_ connection: DeviceConnection) throws {
+        if otherDevice != nil {
+            try connection.connect(deviceIP: deviceIP, pairingFilePath: pairingFilePath,
+                                   allowLockdownMinting: false, remotePort: remotePort)
+        } else {
+            try connection.connect(deviceIP: deviceIP, pairingFilePath: pairingFilePath)
         }
     }
 }
@@ -357,8 +391,7 @@ final class JITSession: @unchecked Sendable {
     let bundleID: String
     let name: String
     let jitProtocol: JITProtocol
-    private let deviceIP: String
-    private let pairingFilePath: String
+    private let target: JITTarget
     private let onEvent: @MainActor (Event) -> Void
 
     /// Guards what `quit` reads from another thread.
@@ -397,14 +430,13 @@ final class JITSession: @unchecked Sendable {
     /// LiveContainer runs in a multitask window, instead of opening the app.
     private let attachPID: UInt64?
 
-    init(bundleID: String, name: String, jitProtocol: JITProtocol, deviceIP: String,
-         pairingFilePath: String, attachPID: UInt64? = nil,
+    init(bundleID: String, name: String, jitProtocol: JITProtocol, target: JITTarget,
+         attachPID: UInt64? = nil,
          onEvent: @escaping @MainActor (Event) -> Void) {
         self.bundleID = bundleID
         self.name = name
         self.jitProtocol = jitProtocol
-        self.deviceIP = deviceIP
-        self.pairingFilePath = pairingFilePath
+        self.target = target
         self.attachPID = attachPID
         self.onEvent = onEvent
     }
@@ -476,7 +508,7 @@ final class JITSession: @unchecked Sendable {
         report(.phase(.connecting))
         let connection = DeviceConnection()
         defer { connection.disconnect() }
-        try connection.connect(deviceIP: deviceIP, pairingFilePath: pairingFilePath)
+        try target.connect(connection)
         var debug: DebugServerSession
         do {
             debug = try connection.openDebugSession()
@@ -525,7 +557,7 @@ final class JITSession: @unchecked Sendable {
             detach(debug)
             return .detached(afterServing: false)
         }
-        connection.startDebugHeartbeat(deviceIP: deviceIP)
+        connection.startDebugHeartbeat(deviceIP: target.deviceIP)
         report(.phase(.attached))
         if process != nil { prepareSpare(connection) }
         defer { spare?.close(); spare = nil }
@@ -1024,18 +1056,16 @@ final class JITSession: @unchecked Sendable {
 /// Runs on a thread of its own over a tunnel of its own, as a session does,
 /// and reads DVT's process list every 0.25 s.
 final class JITMultitaskWatcher: @unchecked Sendable {
-    private let deviceIP: String
-    private let pairingFilePath: String
+    private let target: JITTarget
     private let onNew: @MainActor (DebugServerSession.RunningProcess) -> Void
     private let lock = NSLock()
     private var stopped = false
     private var mainPID: UInt64?
     private static let interval: TimeInterval = 0.25
 
-    init(deviceIP: String, pairingFilePath: String,
+    init(target: JITTarget,
          onNew: @escaping @MainActor (DebugServerSession.RunningProcess) -> Void) {
-        self.deviceIP = deviceIP
-        self.pairingFilePath = pairingFilePath
+        self.target = target
         self.onNew = onNew
     }
 
@@ -1094,7 +1124,7 @@ final class JITMultitaskWatcher: @unchecked Sendable {
         defer { connection.disconnect() }
         let debug: DebugServerSession
         do {
-            try connection.connect(deviceIP: deviceIP, pairingFilePath: pairingFilePath)
+            try target.connect(connection)
             debug = try connection.openDebugSession()
         } catch {
             Engine.shared.log("JIT: couldn't watch LiveContainer's multitask windows (\(error)).")
@@ -1220,7 +1250,7 @@ final class JITManager: ObservableObject {
     /// The sessions attached to them, by PID.
     private var multitaskSessions: [UInt64: JITSession] = [:]
     /// Where the running session connected, for the multitask sessions.
-    private var sessionTarget: (deviceIP: String, pairingFilePath: String)?
+    private var sessionTarget: JITTarget?
     /// Waiting for the session's tunnel (`waitUntilConnected`).
     private var connectWaiters: [CheckedContinuation<Void, Never>] = []
     /// Silent audio, so iLoader X isn't suspended while the app it opened
@@ -1255,11 +1285,27 @@ final class JITManager: ObservableObject {
     /// without showing errors. Opening the page doesn't start LocalDevVPN or
     /// pair this iPhone; Load apps does.
     func autoLoad() {
+        followTarget()
         guard !didAutoLoad, !hasLoaded, !isLoading, engine.hasPairingFile else { return }
         engine.refreshNetworkStatus()
         guard engine.vpnConnected else { return }
         didAutoLoad = true
         load(quiet: true)
+    }
+
+    /// The iPhone the list was read from: "" for this one, else the other
+    /// one's UDID (Tools › Devices).
+    private var listedFor: String?
+    private var currentTarget: String { engine.otherDevice?.udid ?? "" }
+
+    /// Drops a list read from another iPhone than the one selected now, so
+    /// it's read again from that one; never while a session runs.
+    func followTarget() {
+        guard let listedFor, listedFor != currentTarget, !isBusy, !isLoading else { return }
+        apps = []
+        hasLoaded = false
+        didAutoLoad = false
+        self.listedFor = nil
     }
 
     /// Asks the device which apps it has, generating the pairing file first
@@ -1272,6 +1318,7 @@ final class JITManager: ObservableObject {
             lastError = nil
             engine.log("=== JIT: reading the device's apps ===")
         }
+        let target = currentTarget
         Task {
             do {
                 let read = { () async throws -> [[String: Any]] in
@@ -1283,10 +1330,12 @@ final class JITManager: ObservableObject {
                 let own = Bundle.main.bundleIdentifier
                 apps = plists
                     .compactMap(JITApp.init(plist:))
-                    // Debugging iLoader X would stop iLoader X.
-                    .filter { $0.bundleID != own }
+                    // Debugging iLoader X would stop iLoader X; another
+                    // iPhone's copy is another app.
+                    .filter { !target.isEmpty || $0.bundleID != own }
                     .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
                 hasLoaded = true
+                listedFor = target
                 engine.log("JIT: \(apps.count) app(s) a debugger can attach to.")
             } catch is CancellationError {
                 // The pairing popups were closed: nothing to report.
@@ -1316,7 +1365,7 @@ final class JITManager: ObservableObject {
     /// How JIT stays on for `app` here, with the mode picked for it.
     func jitProtocol(for app: JITApp) -> JITProtocol {
         JITApps.resolve(mode(for: app), appName: app.name, bundleID: app.bundleID,
-                        preparesRegions: JITDevice.preparesRegions)
+                        preparesRegions: JITDevice.selectedPreparesRegions)
     }
 
     // MARK: Sessions
@@ -1325,32 +1374,34 @@ final class JITManager: ObservableObject {
     /// the developer disk image if it isn't, then starts the session.
     func enable(_ app: JITApp) {
         guard !isBusy else { return }
-        guard !engine.isRunning else {
-            lastError = ErrorHelp.explained(L("An install is already running. Wait for it to finish, then try again."))
+        // A list read from the iPhone selected before: read this one's.
+        guard listedFor == nil || listedFor == currentTarget else {
+            followTarget()
             return
         }
-        // How JIT is kept on is judged by this iPhone's own chip and iOS
-        // (`JITDevice`), and the session stays open for as long as the app runs.
-        if let other = engine.otherDevice {
-            lastError = L("JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.", other.title)
+        guard !engine.isRunning else {
+            lastError = ErrorHelp.explained(L("An install is already running. Wait for it to finish, then try again."))
             return
         }
         lastError = nil
         lastSuccess = nil
         startingBundleID = app.bundleID
-        let jitProtocol = jitProtocol(for: app)
-        engine.log("=== JIT: \(app.name) (\(app.bundleID), \(jitProtocol.logName)) ===")
-        engine.log("JIT: this iPhone \(JITDevice.preparesRegions ? "needs JIT memory prepared by the debugger (TXM)" : "needs only the debugger's attach") (\(ProblemReport.sysctlString("hw.machine") ?? "?"), iOS \(ProcessInfo.processInfo.operatingSystemVersionString)).")
+        engine.log("=== JIT: \(app.name) (\(app.bundleID)) ===")
         Task {
             await MobileDataMode.shared.run(.jit) {
                 do {
                     try await getReady()
                     // The session opens a tunnel of its own, which on mobile
-                    // data alone needs Airplane Mode.
-                    try await MobileDataMode.shared.prepareNewTunnel()
-                    let deviceIP = engine.deviceHost
-                    let pairingFilePath = engine.activePairingPath
-                    start(app, jitProtocol, deviceIP: deviceIP, pairingFilePath: pairingFilePath)
+                    // data alone needs Airplane Mode. Another iPhone is
+                    // reached over Wi-Fi, never in Airplane Mode.
+                    if engine.otherDevice == nil {
+                        try await MobileDataMode.shared.prepareNewTunnel()
+                    }
+                    // Judged once connected: another iPhone's model and iOS
+                    // are what its connection has just told.
+                    let jitProtocol = jitProtocol(for: app)
+                    logDevice(jitProtocol)
+                    start(app, jitProtocol, target: engine.jitTarget)
                     startingBundleID = nil
                     // Airplane Mode stays on until the session's tunnel is up.
                     await waitUntilConnected()
@@ -1363,6 +1414,18 @@ final class JITManager: ObservableObject {
                 }
                 startingBundleID = nil
             }
+        }
+    }
+
+    /// Which iPhone JIT is for, and how its memory is handled there.
+    private func logDevice(_ jitProtocol: JITProtocol) {
+        let prepares = JITDevice.selectedPreparesRegions
+            ? "needs JIT memory prepared by the debugger (TXM)" : "needs only the debugger's attach"
+        if let other = engine.otherDevice {
+            let fresh = DeviceTargets.shared.find(other.udid) ?? other
+            engine.log("JIT: \(fresh.title), over Wi-Fi at \(fresh.ip), \(prepares) (\(fresh.model.isEmpty ? "?" : fresh.model), iOS \(fresh.ios.isEmpty ? "?" : fresh.ios)); \(jitProtocol.logName).")
+        } else {
+            engine.log("JIT: this iPhone \(prepares) (\(ProblemReport.sysctlString("hw.machine") ?? "?"), iOS \(ProcessInfo.processInfo.operatingSystemVersionString)); \(jitProtocol.logName).")
         }
     }
 
@@ -1398,7 +1461,9 @@ final class JITManager: ObservableObject {
     }
 
     private func requireDeveloperMode() throws {
-        if Engine.developerModeIsOn == false {
+        // This iPhone's switch: another iPhone's is on since it paired from
+        // that page, and the disk image tells if it was turned off since.
+        if engine.otherDevice == nil, Engine.developerModeIsOn == false {
             throw EngineError.message(ErrorHelp.explained(L("JIT needs Developer Mode. Turn it on under Settings › Privacy & Security › Developer Mode, and confirm it after the restart.")))
         }
     }
@@ -1409,7 +1474,9 @@ final class JITManager: ObservableObject {
     /// connecting reports the missing file as on every other page. Throws
     /// `CancellationError` when the popups are closed.
     private func ensurePairingFile() async throws {
-        guard !engine.hasPairingFile, Engine.deviceCanSelfPair else { return }
+        // Another iPhone pairs from its own Settings (Tools › Devices): the
+        // device link asks for that when its file is gone.
+        guard engine.otherDevice == nil, !engine.hasPairingFile, Engine.deviceCanSelfPair else { return }
         // Asked for before the pairing rather than after it: JIT can't go on
         // without them.
         try requireDeveloperMode()
@@ -1423,21 +1490,20 @@ final class JITManager: ObservableObject {
         engine.log("JIT: pairing file ready.")
     }
 
-    private func start(_ app: JITApp, _ jitProtocol: JITProtocol, deviceIP: String,
-                       pairingFilePath: String) {
+    private func start(_ app: JITApp, _ jitProtocol: JITProtocol, target: JITTarget) {
         status = Status(app: app, jitProtocol: jitProtocol)
         // Before the launch, which puts the app in front: what StikDebug
         // holds a debug session with (its DebugKeepAliveLease).
         keepAlive.startDebugSession()
         let id = UUID()
         let session = JITSession(bundleID: app.bundleID, name: app.name, jitProtocol: jitProtocol,
-                                 deviceIP: deviceIP, pairingFilePath: pairingFilePath) { [weak self] event in
+                                 target: target) { [weak self] event in
             guard let self, self.sessionID == id else { return }
             self.handle(event)
         }
         self.session = session
         sessionID = id
-        sessionTarget = (deviceIP, pairingFilePath)
+        sessionTarget = target
         session.start()
     }
 
@@ -1452,8 +1518,7 @@ final class JITManager: ObservableObject {
     private func attached(to pid: UInt64) {
         guard let status, watchesMultitask(status), let target = sessionTarget else { return }
         if watcher == nil {
-            let watcher = JITMultitaskWatcher(deviceIP: target.deviceIP,
-                                              pairingFilePath: target.pairingFilePath) { [weak self] process in
+            let watcher = JITMultitaskWatcher(target: target) { [weak self] process in
                 self?.startMultitaskSession(for: process)
             }
             self.watcher = watcher
@@ -1471,8 +1536,8 @@ final class JITManager: ObservableObject {
         engine.log("JIT: LiveContainer opened an app in a multitask window (PID \(pid)). Attaching to it …")
         let child = JITSession(bundleID: status.app.bundleID,
                                name: "\(status.app.name) multitask window (PID \(pid))",
-                               jitProtocol: .universal, deviceIP: target.deviceIP,
-                               pairingFilePath: target.pairingFilePath, attachPID: pid) { [weak self] event in
+                               jitProtocol: .universal, target: target,
+                               attachPID: pid) { [weak self] event in
             self?.handleMultitask(event, pid: pid)
         }
         multitaskSessions[pid] = child

@@ -1744,8 +1744,6 @@ let turkishStrings: [String: String] = [
     "Its address": "Adresi",
     "Its pairing is gone: the next install pairs it again from its Settings.":
         "Eşlemesi yok: sonraki yükleme onu Ayarlar'ından yeniden eşler.",
-    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
-        "JIT yalnızca bu iPhone'da çalışır ve Araçlar › Aygıtlar'da %@ seçili. Orada Bu iPhone'u seçin, sonra yeniden deneyin.",
     "Join Wi-Fi": "Wi-Fi'a bağlanın",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "Önce Wi-Fi'a bağlanın: diğer iPhone'lar bu iPhone'un bağlı olduğu Wi-Fi'da aranır.",
@@ -1847,4 +1845,16 @@ let turkishStrings: [String: String] = [
         "“%@” iPhone'dan silinir. Onda bu profille açılan hiçbir şey yok.",
     "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
         "“%@” bu Wi-Fi'da bir adres değil. 192.168.1.20 gibi noktalarla ayrılmış dört sayıdır: diğer iPhone'da Ayarlar › Wi-Fi › ⓘ.",
+
+    // MARK: - Tools › Devices: JIT on another iPhone, pairing at an address
+
+    "Connecting to %@'s debugger": "%@ hata ayıklayıcısına bağlanılıyor",
+    "No app on %@ is signed for development, which a debugger needs. Install the app with iLoader X, which signs apps that way, then load the apps again.":
+        "%@ üzerinde geliştirme için imzalanmış uygulama yok; hata ayıklayıcı bunu gerektirir. Uygulamayı, uygulamaları bu şekilde imzalayan iLoader X ile yükleyin, sonra uygulamaları yeniden yükleyin.",
+    "Pair": "Eşle",
+    "Pair at an address": "Bir adreste eşle",
+    "The iPhone at %@ isn't %@: the pairing service there is another iPhone's. Check the address on %@: Settings › Wi-Fi › ⓘ.":
+        "%@ adresindeki iPhone %@ değil: oradaki eşleme hizmeti başka bir iPhone'un. %@ üzerindeki adresi denetleyin: Ayarlar › Wi-Fi › ⓘ.",
+    "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
+        "Diğer iPhone'un bu Wi-Fi'daki adresi, onda Ayarlar › Wi-Fi › ⓘ içinde. iLoader X, kendiliğinden bulunmadığı bir Wi-Fi için doğrudan bu adrese göndererek o iPhone'un Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu bölümünde görünür.",
 ]

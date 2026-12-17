@@ -218,6 +218,10 @@ final class MobileDataMode {
             leaveForWiFi()
             return false
         }
+        // Another iPhone (Tools › Devices) is reached over Wi-Fi alone, which
+        // Airplane Mode would cut: this mode is for this iPhone's Loopback.
+        // Its link says to join Wi-Fi (`Engine.ensureNetwork`).
+        if engine.otherDevice != nil { return false }
         guard let action = MobileDataAction.current, !action.ended else { return false }
         if links.mobileData, Loopback.current(deviceIP: engine.deviceHost) == .wireGuard {
             log("not offered for \(action.feature.rawValue): WireGuard stops in Airplane Mode.")

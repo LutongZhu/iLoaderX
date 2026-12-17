@@ -1820,8 +1820,6 @@ let frenchStrings: [String: String] = [
     "Its address": "Son adresse",
     "Its pairing is gone: the next install pairs it again from its Settings.":
         "Son jumelage n'existe plus : la prochaine installation le jumelle à nouveau depuis ses Réglages.",
-    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
-        "Le JIT ne fonctionne que sur cet iPhone, et %@ est sélectionné dans Outils › Appareils. Sélectionnez-y Cet iPhone, puis réessayez.",
     "Join Wi-Fi": "Rejoignez un Wi-Fi",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "Rejoignez d'abord un Wi-Fi : les autres iPhone sont recherchés sur le Wi-Fi de celui-ci.",
@@ -1923,4 +1921,16 @@ let frenchStrings: [String: String] = [
         "« %@ » est supprimé de l'iPhone. Rien ne s'y ouvre avec ce profil.",
     "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
         "« %@ » n'est pas une adresse de ce Wi-Fi. Ce sont quatre nombres séparés par des points, comme 192.168.1.20 : sur l'autre iPhone, Réglages › Wi-Fi › ⓘ.",
+
+    // MARK: - Tools › Devices: JIT on another iPhone, pairing at an address
+
+    "Connecting to %@'s debugger": "Connexion au débogueur de %@",
+    "No app on %@ is signed for development, which a debugger needs. Install the app with iLoader X, which signs apps that way, then load the apps again.":
+        "Aucune app sur %@ n'est signée pour le développement, ce dont un débogueur a besoin. Installez l'app avec iLoader X, qui signe les apps ainsi, puis rechargez les apps.",
+    "Pair": "Jumeler",
+    "Pair at an address": "Jumeler à une adresse",
+    "The iPhone at %@ isn't %@: the pairing service there is another iPhone's. Check the address on %@: Settings › Wi-Fi › ⓘ.":
+        "L'iPhone à %@ n'est pas %@ : le service de jumelage qui s'y trouve est celui d'un autre iPhone. Vérifiez l'adresse sur %@ : Réglages › Wi-Fi › ⓘ.",
+    "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
+        "L'adresse de l'autre iPhone sur ce Wi-Fi, dans Réglages › Wi-Fi › ⓘ sur celui-ci. iLoader X apparaît dans Réglages › Confidentialité et sécurité › Mode développeur de cet iPhone en envoyant directement à l'adresse, pour un Wi-Fi où il n'est pas trouvé tout seul.",
 ]

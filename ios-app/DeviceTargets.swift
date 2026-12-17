@@ -77,6 +77,11 @@ struct OtherDevice: Codable, Equatable, Identifiable {
         pairedAt = try? c.decodeIfPresent(Date.self, forKey: .pairedAt)
     }
 
+    /// Its iOS major version, e.g. 26 for "26.4.1"; nil while it isn't known.
+    var osMajorVersion: Int? {
+        ios.split(separator: ".").first.flatMap { Int($0) }
+    }
+
     /// Its name, else its model, else its UDID's start.
     var title: String {
         if !name.isEmpty { return name }

@@ -1812,8 +1812,6 @@ let vietnameseStrings: [String: String] = [
     "Its address": "Địa chỉ của nó",
     "Its pairing is gone: the next install pairs it again from its Settings.":
         "Ghép nối của nó không còn: lần cài tiếp theo sẽ ghép nối lại từ Cài đặt của nó.",
-    "JIT works on this iPhone only, and Tools › Devices has %@ selected. Select This iPhone there, then try again.":
-        "JIT chỉ hoạt động trên iPhone này, mà Công cụ › Thiết bị đang chọn %@. Hãy chọn iPhone này ở đó rồi thử lại.",
     "Join Wi-Fi": "Kết nối Wi-Fi",
     "Join Wi-Fi first: other iPhones are found on the Wi-Fi this one is on.":
         "Hãy kết nối Wi-Fi trước: các iPhone khác được tìm trên Wi-Fi mà máy này đang dùng.",
@@ -1915,4 +1913,16 @@ let vietnameseStrings: [String: String] = [
         "“%@” sẽ bị xóa khỏi iPhone. Không có gì trên máy mở bằng hồ sơ này.",
     "“%@” isn't an address on this Wi-Fi. It's four numbers with dots, like 192.168.1.20: on the other iPhone, Settings › Wi-Fi › ⓘ.":
         "“%@” không phải địa chỉ trên Wi-Fi này. Đó là bốn số cách nhau bằng dấu chấm, như 192.168.1.20: trên iPhone kia, Cài đặt › Wi-Fi › ⓘ.",
+
+    // MARK: - Tools › Devices: JIT on another iPhone, pairing at an address
+
+    "Connecting to %@'s debugger": "Đang kết nối tới trình gỡ lỗi của %@",
+    "No app on %@ is signed for development, which a debugger needs. Install the app with iLoader X, which signs apps that way, then load the apps again.":
+        "Không có ứng dụng nào trên %@ được ký để phát triển, điều mà trình gỡ lỗi cần. Hãy cài ứng dụng bằng iLoader X, vốn ký ứng dụng theo cách đó, rồi tải lại danh sách ứng dụng.",
+    "Pair": "Ghép nối",
+    "Pair at an address": "Ghép nối theo địa chỉ",
+    "The iPhone at %@ isn't %@: the pairing service there is another iPhone's. Check the address on %@: Settings › Wi-Fi › ⓘ.":
+        "iPhone tại %@ không phải %@: dịch vụ ghép nối ở đó là của một iPhone khác. Hãy kiểm tra địa chỉ trên %@: Cài đặt › Wi-Fi › ⓘ.",
+    "The other iPhone's address on this Wi-Fi, in Settings › Wi-Fi › ⓘ on it. iLoader X shows itself in that iPhone's Settings › Privacy & Security › Developer Mode by sending to the address directly, for a Wi-Fi where it isn't found by itself.":
+        "Địa chỉ của iPhone kia trên Wi-Fi này, trong Cài đặt › Wi-Fi › ⓘ trên máy đó. Với Wi-Fi không tự tìm thấy được, iLoader X gửi thẳng tới địa chỉ này để hiện trong Cài đặt › Quyền riêng tư & Bảo mật › Chế độ nhà phát triển của iPhone đó.",
 ]

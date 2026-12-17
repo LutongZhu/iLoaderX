@@ -1318,12 +1318,6 @@ final class Engine {
         details.save()
     }
 
-    /// Opens the link to another iPhone (Tools › Devices) at its address,
-    /// without the loopback: its saved address and port first; when nothing
-    /// answers there, or none is known, its `_remotepairing._tcp` service is
-    /// looked for on this Wi-Fi and recognized by the identifier its pairing
-    /// gave, and the address it has now is kept. Never mints a lockdown record:
-    /// that would be this iPhone's. Runs on the device queue.
     /// Opens the link to the iPhone worked on: this one through the loopback,
     /// or the other one selected in Tools › Devices over Wi-Fi
     /// (`connectOther`). Runs on the device queue.
@@ -1335,6 +1329,26 @@ final class Engine {
         }
     }
 
+    /// Where a JIT session connects (`JITTarget`): this iPhone through the
+    /// loopback, or the selected other iPhone at the address and port its
+    /// link has just found (the registry is read again: `otherDevice` is
+    /// refreshed a moment later, on the main actor).
+    var jitTarget: JITTarget {
+        guard let other = otherDevice else {
+            return JITTarget(deviceIP: deviceHost, pairingFilePath: activePairingPath,
+                             remotePort: nil, otherDevice: nil)
+        }
+        let fresh = DeviceTargets.shared.find(other.udid) ?? other
+        return JITTarget(deviceIP: fresh.ip, pairingFilePath: activePairingPath,
+                         remotePort: fresh.port, otherDevice: fresh.title)
+    }
+
+    /// Opens the link to another iPhone (Tools › Devices) at its address,
+    /// without the loopback: its saved address and port first; when nothing
+    /// answers there, or none is known, its `_remotepairing._tcp` service is
+    /// looked for on this Wi-Fi and recognized by the identifier its pairing
+    /// gave, and the address it has now is kept. Never mints a lockdown record:
+    /// that would be this iPhone's. Runs on the device queue.
     private func connectOther(_ other: OtherDevice, pairingPath path: String) throws {
         let targets = DeviceTargets.shared
         // Why the saved address didn't do, when its service may have moved.
@@ -1363,8 +1377,20 @@ final class Engine {
                 ? L("iLoader X doesn't know where %@ is. Type its address in Tools › Devices (Settings › Wi-Fi › ⓘ on it), or pair it again.", other.title)
                 : L("Nothing answers at %@. Is %@ on, unlocked and on this Wi-Fi? Type its address in Tools › Devices if it changed (Settings › Wi-Fi › ⓘ on it).", other.ip, other.title))
         }
-        log("Looking for \(other.title) on this Wi-Fi by its identifier …")
-        let adverts = NetworkStatus.remotePairingAdverts()
+        // First the address it had, asked directly (as siboot X does): its
+        // service may have moved to another port there, and a direct question
+        // gets through a Wi-Fi that drops multicast. Then the whole Wi-Fi.
+        var adverts: [DeviceTargets.Advert] = []
+        if DeviceTargets.validIPv4(other.ip) {
+            log("Asking \(other.ip) which pairing service it has …")
+            adverts = UnicastMDNS.remotePairingAdverts(at: [other.ip])
+            log(adverts.isEmpty ? "No answer from \(other.ip)."
+                                : "\(other.ip) answers: \(adverts.map { "\($0.identifier.isEmpty ? "?" : $0.identifier) on \($0.port)" }.joined(separator: ", ")).")
+        }
+        if DeviceTargets.advert(for: other, in: adverts) == nil {
+            log("Looking for \(other.title) on this Wi-Fi by its identifier …")
+            adverts += NetworkStatus.remotePairingAdverts()
+        }
         guard let found = DeviceTargets.advert(for: other, in: adverts) else {
             log("\(adverts.count) remote pairing service(s) on this Wi-Fi, none of them \(other.title)'s.")
             throw EngineError.message(L("%@ isn't on this Wi-Fi: iLoader X looked for it and didn't find it. Unlock it, keep it on the same Wi-Fi as this iPhone, then try again. Or type its address in Tools › Devices.", other.title))

@@ -1912,19 +1912,37 @@ this iPhone.
   `pairing-new.plist` under a fresh identifier, and keeps it only if the peer isn't this iPhone's own
   address and its UDID / identifier is the one expected. `rust-core/src/pairing.rs` now returns the
   peer's `account_id` as `device_identifier`. Lockdown records are never minted for another iPhone
-  (`allowLockdownMinting: false`); the Developer Mode lockdown fallback and JIT stay on this iPhone.
+  (`allowLockdownMinting: false`); the Developer Mode lockdown fallback stays on this iPhone.
+- **Pairing at an address** (`UnicastAnnouncer`, siboot X's `uni-target` way): while it pairs, the
+  `_remotepairing-pairable-host._tcp` announcement (PTR; SRV, TXT and A with cache-flush; TTL 120)
+  also goes straight to the other iPhone's address, port 5353, every second for 30 s and then every
+  3 s, with two goodbyes (TTL 0) at the end; its mDNSResponder takes it while Settings' Developer
+  Mode page is open. Used for Pair at an address and when an iPhone with a known address pairs
+  again.
 - **Finding it again** (`Engine.dial` / `connectOther`): the saved `ip:port` first (`probeConnect`);
-  if it doesn't answer, or the tunnel fails for a reason re-pairing can't help, a 4-second
-  `_remotepairing._tcp` browse (`NetworkStatus.remotePairingAdverts`, IPv4, TXT `identifier`) finds
-  it by its identifier, and the new address is noted (`how: .network`). A typed address
-  (`setAddress`) is knocked at and kept (`how: .typed`); a changed address drops the saved port.
+  if it doesn't answer, or the tunnel fails for a reason re-pairing can't help, that address is
+  asked directly (`UnicastMDNS`: a legacy unicast question, RFC 6762 § 6.7, from a port other than
+  5353, then the instance's SRV and TXT of the address that answered), which finds a service that
+  moved port and gets through a Wi-Fi that drops multicast; then a 4-second `_remotepairing._tcp`
+  browse (`NetworkStatus.remotePairingAdverts`, IPv4, TXT `identifier`). It's recognized by its
+  identifier, and the new address is noted (`how: .network`). A typed address (`setAddress`) is
+  asked the same way: its own service is kept with its port, another iPhone's is refused, and
+  with no answer 49152 is knocked at and the address kept (`how: .typed`). Look on this Wi-Fi asks
+  every listed address directly while it browses. A changed address drops the saved port.
+- **JIT** on the selected iPhone: `JITTarget` connects each session (and LiveContainer's multitask
+  watcher) to the address and port the device link has just found, without lockdown minting;
+  `JITDevice.selectedPreparesRegions` judges TXM by its model and iOS (27 while unknown); the disk
+  image goes on as its iOS asks (`DeveloperDiskImage.installsAsCryptex`); Mobile Data Mode is never
+  offered for it. The app list is read again when the selection changes.
 - **Network**: for another iPhone, Wi-Fi stands in for the Loopback tunnel (`reading(toOther:)`,
   `tunnelUp`), the full-tunnel probe is skipped, and `ensureNetwork` waits for Wi-Fi.
 - **Per-device data**: `InstalledAppsLedger` keeps My apps per UDID (`installedApps.<UDID>` …);
   Sideloaded apps and Profiles are forgotten when the selection changes.
 - Tests: `ios-tests/DeviceTargetsTests.swift` (registry, selection, address rules, adverts
-  sorting, days left) and `ProfileRowsTests.swift`; Rust `memory_check` tests in `sideloader.rs`.
-- Not done: a typed address only sets where to knock; there's no unicast mDNS query to it.
+  sorting, days left), `UnicastMDNSTests.swift` (the question, answers with compression, a PTR
+  alone asked again, broken packets, the announcement and its goodbye) and
+  `ProfileRowsTests.swift`; Rust `memory_check` tests in `sideloader.rs`. The question and the
+  announcer were also run over real sockets against a stand-in responder on Linux.
 
 ## Honest status summary
 
