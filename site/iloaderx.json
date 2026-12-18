@@ -21,6 +21,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.7.4",
+          "date": "2026-12-18T18:25:10Z",
+          "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.ipa",
+          "localizedDescription": "**Other iPhones on the same Wi-Fi, Profiles and more** (from siboot X)\n\n- **Tools › Devices**: pair another iPhone on the same Wi-Fi once (Pair another iPhone, or Pair at an address), select it, and Install, My apps, Sideloaded apps, Profiles, the Tools and JIT work on it over Wi-Fi. Look on this Wi-Fi finds a paired iPhone again by its RemotePairing service when its address changes. Laid out as siboot X: This iPhone and Other devices.\n- **Import pairing file** in Tools › Pairing and in Pair, with siboot 2.4.0's rules: for another iPhone it keeps its remote pairing; a file the iPhone refuses is dropped instead of failing again.\n- **Tools › Profiles**: every provisioning profile with the apps it covers; Remove the unneeded takes away expired, unused and replaced ones.\n- **Increased Memory Limit** asked for in one request and judged by what the new profile grants (as GetMoreRam).\n- **Install links to LiveContainer**: `iloaderx://install?url=…&lc=1`, as `sibootx install <url> --lc`.\n- **Customize a custom IPA** from Install › Advanced, with Save, as for SideStore.\n- New strings translated in all nine languages.\n\nConfirmed working on an iPhone.",
+          "size": 20670490,
+          "sha256": "bc283c5c4fe074616add2367fa63731050e395c2ecbb2644d441b87444bdc018",
+          "minOSVersion": "17.4"
+        },
+        {
           "version": "1.7.1",
           "date": "2026-12-15T12:33:26Z",
           "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.1/iLoaderX.ipa",
@@ -156,11 +165,11 @@
           "sha256": "ceff0b8fd4ea29d4e032e47995b6eada8d25b68a7d54524eb92ca12be246d6de"
         }
       ],
-      "version": "1.7.1",
-      "versionDate": "2026-12-15T12:33:26Z",
-      "versionDescription": "**Customize before signing, tweaks and entitlements** (SideInstaller 2.6.0)\n\n- **Customize** a custom IPA before it is signed: its name, icon and identifier, tweaks from a .deb, .dylib or .framework (ElleKit is added for those that hook with Substrate), entitlements, and the frameworks and extensions to leave out. Install › Advanced › **Customize** does the same for SideStore, LiveContainer + SideStore, Madeira and AltStore, and Side by Side has it for a custom IPA; installs and refreshes are signed with your changes until you tap Reset.\n- **ani2.iloader.app**, iLoader's second anisette server, among the macOS-library servers.\n- Signing in works when Apple sends the text code to another number.\n- Wi-Fi is found on any en interface, not only en0.\n- JIT: a relaunched app found after Quit is ended, and no needless message while JIT is being quit.\n- Every new string translated in all nine languages.",
-      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.1/iLoaderX.ipa",
-      "size": 20111806,
+      "version": "1.7.4",
+      "versionDate": "2026-12-18T18:25:10Z",
+      "versionDescription": "**Other iPhones on the same Wi-Fi, Profiles and more** (from siboot X)\n\n- **Tools › Devices**: pair another iPhone on the same Wi-Fi once (Pair another iPhone, or Pair at an address), select it, and Install, My apps, Sideloaded apps, Profiles, the Tools and JIT work on it over Wi-Fi. Look on this Wi-Fi finds a paired iPhone again by its RemotePairing service when its address changes. Laid out as siboot X: This iPhone and Other devices.\n- **Import pairing file** in Tools › Pairing and in Pair, with siboot 2.4.0's rules: for another iPhone it keeps its remote pairing; a file the iPhone refuses is dropped instead of failing again.\n- **Tools › Profiles**: every provisioning profile with the apps it covers; Remove the unneeded takes away expired, unused and replaced ones.\n- **Increased Memory Limit** asked for in one request and judged by what the new profile grants (as GetMoreRam).\n- **Install links to LiveContainer**: `iloaderx://install?url=…&lc=1`, as `sibootx install <url> --lc`.\n- **Customize a custom IPA** from Install › Advanced, with Save, as for SideStore.\n- New strings translated in all nine languages.\n\nConfirmed working on an iPhone.",
+      "downloadURL": "https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.ipa",
+      "size": 20670490,
       "appPermissions": {
         "entitlements": [],
         "privacy": {

@@ -7,7 +7,7 @@
 **Install SideStore and LiveContainer directly on your iPhone. No PC required.**
 
 <!-- release:line:start -->
-**Version 1.7.1** (2026-12-15) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
+**Version 1.7.4** (2026-12-18) · Bundle ID `com.iamgasgass.iloaderx` · iOS 17.4+ (iOS 27 pairs with itself) · built with Xcode 27.2 / iOS 27.2 SDK
 <!-- release:line:end -->
 
 [![Install](https://img.shields.io/badge/Install-iLoader%20X-AC1A32?style=for-the-badge)](https://iamgasgass.github.io/iLoaderX/)
@@ -521,23 +521,26 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
 ## Releases
 
 <!-- release:latest:start -->
-### Latest: iLoader X 1.7.1 (2026-12-15)
+### Latest: iLoader X 1.7.4 (2026-12-18)
 
-**Customize before signing, tweaks and entitlements** (SideInstaller 2.6.0)
+**Other iPhones on the same Wi-Fi, Profiles and more** (from siboot X)
 
-- **Customize** a custom IPA before it is signed: its name, icon and identifier, tweaks from a .deb, .dylib or .framework (ElleKit is added for those that hook with Substrate), entitlements, and the frameworks and extensions to leave out. Install › Advanced › **Customize** does the same for SideStore, LiveContainer + SideStore, Madeira and AltStore, and Side by Side has it for a custom IPA; installs and refreshes are signed with your changes until you tap Reset.
-- **ani2.iloader.app**, iLoader's second anisette server, among the macOS-library servers.
-- Signing in works when Apple sends the text code to another number.
-- Wi-Fi is found on any en interface, not only en0.
-- JIT: a relaunched app found after Quit is ended, and no needless message while JIT is being quit.
-- Every new string translated in all nine languages.
+- **Tools › Devices**: pair another iPhone on the same Wi-Fi once (Pair another iPhone, or Pair at an address), select it, and Install, My apps, Sideloaded apps, Profiles, the Tools and JIT work on it over Wi-Fi. Look on this Wi-Fi finds a paired iPhone again by its RemotePairing service when its address changes. Laid out as siboot X: This iPhone and Other devices.
+- **Import pairing file** in Tools › Pairing and in Pair, with siboot 2.4.0's rules: for another iPhone it keeps its remote pairing; a file the iPhone refuses is dropped instead of failing again.
+- **Tools › Profiles**: every provisioning profile with the apps it covers; Remove the unneeded takes away expired, unused and replaced ones.
+- **Increased Memory Limit** asked for in one request and judged by what the new profile grants (as GetMoreRam).
+- **Install links to LiveContainer**: `iloaderx://install?url=…&lc=1`, as `sibootx install <url> --lc`.
+- **Customize a custom IPA** from Install › Advanced, with Save, as for SideStore.
+- New strings translated in all nine languages.
+
+Confirmed working on an iPhone.
 
 | File | |
 |---|---|
-| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.1/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 19.2 MB · SHA-256 `67f3d1d7c16be5534e6b273db89899b2b8f7d2da3161dcdfbadd4d17721152e7` |
-| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.1/iLoaderX.tipa) | TrollStore |
+| [`iLoaderX.ipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.ipa) | SideStore, AltStore, LiveContainer, Sideloadly · 19.7 MB · SHA-256 `bc283c5c4fe074616add2367fa63731050e395c2ecbb2644d441b87444bdc018` |
+| [`iLoaderX.tipa`](https://github.com/iamgasgass/iLoaderX/releases/download/v1.7.4/iLoaderX.tipa) | TrollStore |
 
-Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.1>
+Release page: <https://github.com/iamgasgass/iLoaderX/releases/tag/v1.7.4>
 <!-- release:latest:end -->
 
 Each release has `iLoaderX.ipa` and `iLoaderX.tipa`:
