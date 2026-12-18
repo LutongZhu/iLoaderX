@@ -461,7 +461,7 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   `.plist` pairing files (BariStore's export) open in the app. Tests:
   `reads_a_baristore_export_with_its_password` (an archive made with BariStore's own `pkcs12`)
   and `exports_a_modern_archive_for_baristore`.
-- **Tools › Devices** (branch `xtools`, as siboot X's): one iLoader X, several iPhones. Pair another
+- **Tools › Devices** (1.7.4, as siboot X's): one iLoader X, several iPhones. Pair another
   iPhone on the same Wi-Fi once, from its Settings › Privacy & Security › Developer Mode (remote
   pairing, with a PIN), and select it: the Install tab, My apps, Sideloaded apps, Profiles and the
   Tools then work on it over Wi-Fi, without Loopback. Its pairing is kept per UDID
@@ -481,7 +481,7 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   with its address, pairing, last connection, its apps and days left, Use this iPhone / Export
   pairing file / Pair again, Address… and Forget; **On this Wi-Fi** lists what Look on this Wi-Fi
   found, known iPhones to use and unpaired ones to pair.
-- **Importing a pairing file** (branch `xtools`, siboot 2.4.0's rules, as siboot X's): imported
+- **Importing a pairing file** (1.7.4, siboot 2.4.0's rules, as siboot X's): imported
   while another iPhone is selected, it becomes that iPhone's remote pairing (`public_key`,
   `private_key`, `identifier`, `alt_irk`); a lockdown-only file is refused for it, since it works
   for this iPhone alone, through Loopback. A file this iPhone refuses (the remote pairing's
@@ -489,21 +489,24 @@ Compared with SideInstaller 2.6.0 (`bea5f60`), as its licence asks:
   Import pairing file shows again with what went wrong, from iOS 27 iLoader X pairs with itself in
   its place (`Engine.adoptPairingFile(_:kind:name:for:)`, `pairingFileRefused`,
   `dropImportedPairing`).
-- **Tools › Profiles** (branch `xtools`): every provisioning profile on the iPhone with the apps it
+- **Tools › Profiles** (1.7.4): every provisioning profile on the iPhone with the apps it
   covers; Remove the unneeded takes away the expired ones, those no app uses and those a newer one
   replaced, and each app keeps the profile it opens with (`ios-app/ProfilesView.swift`,
   `ProfileRows.swift`).
-- **Increased Memory Limit** (branch `xtools`, checked against GetMoreRam): asked for with the other
+- **Increased Memory Limit** (1.7.4, checked against GetMoreRam): asked for with the other
   capabilities in one PATCH, and judged by what the new provisioning profile actually grants
   (`rust-core/src/sideloader.rs`, `entitlements.rs`).
-- **Install links to LiveContainer** (branch `xtools`): `iloaderx://install?url=…&lc=1`
+- **Install links to LiveContainer** (1.7.4): `iloaderx://install?url=…&lc=1`
   (as `sibootx install <url> --lc`) asks, then opens the IPA in LiveContainer, unsigned; extensions'
   minimum iOS is lowered with the app's under Customize; Pair in Settings has **Import pairing file**
   for when “Pair with iLoader X” doesn't show.
-- **Customize a custom IPA as SideStore** (branch `xtools`): Install › Advanced › **Customize
+- **Customize a custom IPA as SideStore** (1.7.4): Install › Advanced › **Customize
   *app*** opens the sheet on the imported IPA, with **Save**, as it does for SideStore; Install
   then signs with the saved choices without the sheet in between (`Engine.customizeSelectedBuild`,
   `IPACustomizationStore.forInstall(of:)`). An `iloaderx://install` link still shows it first.
+- **1.7.4 confirmed on an iPhone** (18 December 2026): Tools › Devices, Pair another iPhone and Pair
+  at an address, Look on this Wi-Fi, importing a pairing file, Tools › Profiles, Increased Memory Limit,
+  install links to LiveContainer and Customize for a custom IPA all work.
 - **How to use it**: siboot X in a-Shell or a-Shell mini first (recommended), then iSH and Node.js Lab; rootshell (WebAssembly is off
   in a current one) and Open Minis (gone from the App Store) for where they still run.
 - **Removed** what only the official SideInstaller publishes: the

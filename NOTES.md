@@ -1901,9 +1901,9 @@ description and error from the link entirely and the title to 30 characters.
 Rust's `{:#?}` byte lists are put on one line by `LogRedactor` (a public key was
 35 lines of #100), after the redaction rules.
 
-## Tools › Devices: other iPhones on the same Wi-Fi (branch `xtools`)
+## Tools › Devices: other iPhones on the same Wi-Fi (1.7.4)
 
-Ported from siboot X's `xtools` branch. The selected iPhone (`DeviceTargets.currentUDID`, key
+Ported from siboot X (2.10.0 / 1.9.0 for iSH). The selected iPhone (`DeviceTargets.currentUDID`, key
 `deviceTarget`) decides where every connection goes: `Engine.deviceHost` is the other iPhone's
 saved address, `activePairingPath` its `Devices/<UDID>/pairing.plist`. Nothing else changes for
 this iPhone.
@@ -1972,6 +1972,8 @@ this iPhone.
   alone asked again, broken packets, the announcement and its goodbye) and
   `ProfileRowsTests.swift`; Rust `memory_check` tests in `sideloader.rs`. The question and the
   announcer were also run over real sockets against a stand-in responder on Linux.
+- On an iPhone: confirmed working by the owner on 18 December 2026 (Devices, pairing another iPhone
+  and at an address, Look on this Wi-Fi, pairing file import, Profiles, Increased Memory Limit).
 
 ## Honest status summary
 
